@@ -60,6 +60,17 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .stat.gold b { color: var(--brass); font-size: 30px; }
 .stat.ren b { color: #c9b6ee; }
 
+/* speaker */
+.stage { display: flex; gap: 14px; align-items: center; }
+.avatar { width: 76px; height: 76px; flex: none; border-radius: 16px; overflow: hidden; border: 2px solid var(--brass-deep); box-shadow: 0 4px 10px #0006; }
+.avatar svg { display: block; width: 100%; height: 100%; }
+.bubble { position: relative; background: var(--ivory); color: var(--ivory-ink); border-radius: 14px; padding: 10px 14px 11px; max-width: 62ch; min-height: 58px; min-width: 0; box-shadow: 0 3px 8px #0006; }
+.bubble::before { content: ""; position: absolute; left: -9px; top: 24px; width: 18px; height: 18px; background: var(--ivory); transform: rotate(45deg); border-radius: 3px; }
+.bubble b { position: relative; display: block; font: 700 11px/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--brass-deep); margin-bottom: 2px; }
+.bubble span { position: relative; display: block; font: 500 15px/1.35 var(--font-body); }
+.bubble.pop { animation: pop .28s ease-out; }
+@keyframes pop { from { transform: translateY(5px); opacity: .35; } to { transform: none; opacity: 1; } }
+
 /* table */
 .table { background: linear-gradient(180deg, var(--felt-hi), #12291f); border: 1px solid var(--felt-line); border-radius: 18px; padding: 16px; box-shadow: inset 0 0 0 5px #0f241d, inset 0 0 0 6px var(--felt-line); display: flex; flex-direction: column; gap: 14px; }
 .turnbar { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; }
@@ -76,14 +87,20 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .hand { display: flex; flex-wrap: wrap; gap: 10px; min-height: 150px; align-content: flex-start; }
 
 /* cards */
-.card { position: relative; width: 108px; height: 150px; flex: none; background: var(--ivory); color: var(--ivory-ink); border-radius: 10px; padding: 8px 8px 8px; display: flex; flex-direction: column; gap: 3px; box-shadow: 0 1px 0 #fff8 inset, 0 3px 8px #0007; overflow: hidden; --suit: var(--coin); }
+.card { position: relative; width: 112px; height: 166px; flex: none; background: var(--ivory); color: var(--ivory-ink); border-radius: 10px; padding: 8px 8px 8px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 1px 0 #fff8 inset, 0 3px 8px #0007; --suit: var(--coin); }
 .card.t-Coin { --suit: var(--coin); } .card.t-Draw { --suit: var(--draw); } .card.t-Grow { --suit: var(--grow); } .card.t-Boost { --suit: var(--mult); } .card.t-Luck { --suit: var(--luck); }
 .card .ribbon { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--suit); }
-.card .glyph { display: block; width: 34px; height: 34px; color: var(--suit); }
-.card .glyph svg { width: 100%; height: 100%; display: block; }
+.chead { display: flex; gap: 7px; align-items: center; min-width: 0; }
+.portrait { width: 38px; height: 38px; flex: none; border-radius: 9px; overflow: hidden; box-shadow: 0 0 0 2px var(--suit); background: #d9cfae; }
+.portrait svg { width: 100%; height: 100%; display: block; }
+.cwho { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.cwho i { font: italic 600 11px var(--font-display); color: var(--ivory-ink); overflow-wrap: normal; }
+.mcard .portrait { width: 44px; height: 44px; }
+.mcard .cwho i { font-size: 12.5px; }
 .card .cname { font: 700 13px/1.1 var(--font-display); letter-spacing: -.005em; }
 .card .ctext { font-size: 10.5px; line-height: 1.25; color: var(--ivory-dim); }
-.card .out { position: absolute; top: 6px; right: 8px; font: 600 15px/1 var(--font-mono); color: var(--suit); }
+.card .out { position: absolute; top: -9px; right: -7px; z-index: 2; background: var(--suit); color: #fff; padding: 3px 7px; border-radius: 99px; font: 600 13px/1 var(--font-mono); box-shadow: 0 2px 4px #0006; }
+.card .out:empty { display: none; }
 .card .lvl { position: absolute; bottom: 6px; right: 8px; font: 500 10px var(--font-mono); color: var(--ivory-dim); }
 .card.back { background: repeating-linear-gradient(45deg, #1d4a3a 0 6px, #163b2e 6px 12px); border: 3px solid var(--ivory); box-shadow: 0 3px 8px #0007; }
 .card.deal { animation: deal .32s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--i) * 45ms); }
@@ -100,7 +117,7 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 
 .market { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .mcard { display: flex; flex-direction: column; gap: 6px; background: none; border: 0; padding: 0; text-align: left; min-width: 0; }
-.mcard .card { width: 100%; height: 172px; transition: transform .12s; }
+.mcard .card { width: 100%; height: 156px; transition: transform .12s; }
 .mcard:not(:disabled):hover .card { transform: translateY(-3px); }
 .mcard:disabled { cursor: not-allowed; }
 .mcard:disabled .card { filter: saturate(.55) brightness(.78); }
@@ -112,9 +129,11 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .mcard.locked .card * { color: var(--text-dim); }
 
 .deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 14px; }
-.row { display: grid; grid-template-columns: 30px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--felt-line); border-radius: 10px; background: #10261d; min-width: 0; }
-.row .g { width: 28px; height: 28px; color: var(--brass); }
-.row .g svg { width: 100%; height: 100%; }
+.row { display: grid; grid-template-columns: 40px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--felt-line); border-radius: 10px; background: #10261d; min-width: 0; }
+.g { width: 40px; height: 40px; border-radius: 9px; overflow: hidden; flex: none; box-shadow: 0 0 0 2px var(--felt-line); }
+.g svg { width: 100%; height: 100%; display: block; }
+.rn { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.rn small { color: var(--text-dim); font-size: 12px; }
 .row b { font-family: var(--font-display); font-weight: 600; }
 .row .count { font: 500 16px var(--font-mono); }
 .btn { background: #1c4333; border: 1px solid var(--felt-line); border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 13px; }
@@ -130,6 +149,8 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .retire .gain { font: 600 28px var(--font-mono); color: #c9b6ee; }
 .perk { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--felt-line); }
 .perk b { font-family: var(--font-display); font-weight: 600; }
+.pwho { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.perk .by { font: 400 12px var(--font-body); color: var(--text-dim); margin-left: 4px; }
 .perk small { color: var(--text-dim); display: block; }
 .perk .lv { font: 500 12px var(--font-mono); color: var(--text-dim); }
 
@@ -138,14 +159,20 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .toast { min-height: 20px; color: var(--good); font-size: 13px; }
 
 @media (max-width: 520px) {
-  .card { width: 92px; height: 134px; padding: 6px; }
+  .card { width: 96px; height: 160px; padding: 6px; }
+  .portrait { width: 32px; height: 32px; }
+  .cwho i { font-size: 10.5px; }
+  .mcard .portrait { width: 40px; height: 40px; }
+  .mcard .card { height: 150px; }
+  .avatar { width: 60px; height: 60px; }
+  .stage { gap: 12px; }
   .card .ctext { font-size: 9.5px; }
   .hand { gap: 7px; }
   .stat.gold b { font-size: 26px; }
   .turnbar { grid-template-columns: 1fr; }
   .hustle { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .card.deal { animation: none; } .mcard .card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .card.deal, .bubble.pop { animation: none; } .mcard .card { transition: none; } }
 [hidden]{display:none!important}
 </style>
 </head>
@@ -163,6 +190,7 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
   </header>
 
   <section class="table" aria-label="Table">
+    <div class="stage"><div class="avatar" id="avatar"></div><div class="bubble" id="bubble" role="status"><b id="bwho"></b><span id="btext"></span></div></div>
     <div class="turnbar">
       <div class="turninfo">
         <span>Turn <b id="turnNo">1</b></span>
@@ -206,7 +234,7 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
           <div><button class="btn go" id="retire" type="button">Retire</button></div>
         </div>
         <div class="perks">
-          <h3>Perks <span class="num" id="ren2" style="font-weight:400;color:#c9b6ee"></span></h3>
+          <h3>Perks <span class="num" id="ren2" style="font-weight:400;font-size:14px;margin-left:8px;color:#c9b6ee"></span></h3>
           <div id="perks"></div>
         </div>
       </div>
@@ -227,48 +255,95 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 (() => {
 'use strict';
 
-/* ---------- glyphs ---------- */
-const G = {
-  coin: '<circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/>',
-  stall: '<path d="M4 13 L8 6 H24 L28 13 Z" fill="currentColor"/><rect x="7" y="15" width="18" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2.4"/>',
-  hand: '<rect x="5" y="9" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="13" y="5" width="14" height="18" rx="2" fill="currentColor"/>',
-  die: '<rect x="5" y="5" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/><circle cx="20" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="20" r="2.2" fill="currentColor"/>',
-  scale: '<path d="M16 5 V26 M9 26 H23 M6 11 H26" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M3 18 L6 11 L9 18 Z M23 18 L26 11 L29 18 Z" fill="currentColor"/>',
-  book: '<path d="M6 6 H22 a4 4 0 0 1 4 4 V26 H10 a4 4 0 0 1 -4 -4 Z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11 12 H21 M11 17 H21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-  wheel: '<circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 5 V27 M5 16 H27 M8.5 8.5 L23.5 23.5 M23.5 8.5 L8.5 23.5" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16" r="3" fill="currentColor"/>',
-  chest: '<path d="M5 14 a11 9 0 0 1 22 0 Z" fill="currentColor"/><rect x="5" y="14" width="22" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="14" y="16" width="4" height="5" fill="currentColor"/>',
-  glass: '<path d="M8 5 H24 M8 27 H24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M10 5 L22 5 L16 16 Z M16 16 L22 27 L10 27 Z" fill="currentColor"/>',
-  gear: '<path d="M16 4 L19 10 L26 9 L22 15 L28 19 L21 21 L21 28 L16 23 L11 28 L11 21 L4 19 L10 15 L6 9 L13 10 Z" fill="currentColor"/><circle cx="16" cy="17" r="3.5" fill="#f3ecd8"/>',
-  seal: '<circle cx="16" cy="16" r="11" fill="currentColor"/><path d="M16 8 L18.4 13.6 L24.4 14 L19.8 17.8 L21.2 23.6 L16 20.4 L10.8 23.6 L12.2 17.8 L7.6 14 L13.6 13.6 Z" fill="#f3ecd8"/>',
-  gem: '<path d="M9 6 H23 L28 13 L16 27 L4 13 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M4 13 H28 M12 13 L16 27 L20 13 L16 6 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
-  bank: '<path d="M4 12 L16 5 L28 12 Z" fill="currentColor"/><path d="M8 15 V24 M14 15 V24 M20 15 V24 M26 15 V24 M4 27 H28" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'
+/* ---------- characters ---------- */
+const SKIN = ['#f1c9a5', '#e3ad82', '#c98b5e', '#9b6340', '#744529'];
+function portrait(p) {
+  const sk = SKIN[p.s || 0], hair = p.h || '#3a2a1c', out = p.o || '#4a6b8a', hc = p.hc || '#7a3b2a', hat = p.hat || 'bald', x = p.x || [];
+  const has = (k) => x.indexOf(k) >= 0;
+  let s = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="' + (p.bg || '#d9cfae') + '"/>';
+  if (hat !== 'bald' && hat !== 'helm') s += '<path d="M18.5 30 Q17 12 32 12 Q47 12 45.5 30 L47 42 Q32 37 17 42Z" fill="' + hair + '"/>';
+  s += '<path d="M5 64 Q7 45 32 43 Q57 45 59 64Z" fill="' + out + '"/><path d="M26 44 L32 53 L38 44Z" fill="#f3ecd8" opacity=".92"/>';
+  s += '<rect x="28" y="36" width="8" height="10" fill="' + sk + '"/><circle cx="19.5" cy="31" r="2.8" fill="' + sk + '"/><circle cx="44.5" cy="31" r="2.8" fill="' + sk + '"/><ellipse cx="32" cy="30" rx="12.5" ry="13.5" fill="' + sk + '"/>';
+  if (has('longbeard')) s += '<path d="M20 32 Q18 56 32 63 Q46 56 44 32 Q38 41 32 41 Q26 41 20 32Z" fill="' + hair + '"/>';
+  if (has('beard')) s += '<path d="M20 32 Q20 49 32 50 Q44 49 44 32 Q38 40 32 40 Q26 40 20 32Z" fill="' + hair + '"/>';
+  if (has('sideburns')) s += '<rect x="19.5" y="28" width="3" height="10" rx="1.5" fill="' + hair + '"/><rect x="41.5" y="28" width="3" height="10" rx="1.5" fill="' + hair + '"/>';
+  s += '<path d="M23.5 26 L29 25.4 M35 25.4 L40.5 26" stroke="' + hair + '" stroke-width="1.5" stroke-linecap="round"/>';
+  if (p.e === 's') s += '<path d="M24.5 30 H28.5 M35.5 30 H39.5" stroke="#2a2417" stroke-width="1.9" stroke-linecap="round"/>';
+  else s += '<circle cx="26.5" cy="30" r="1.8" fill="#2a2417"/><circle cx="37.5" cy="30" r="1.8" fill="#2a2417"/>';
+  if (has('freckles')) s += '<g fill="#8a4a2a" opacity=".55"><circle cx="25" cy="34" r=".8"/><circle cx="28" cy="35" r=".8"/><circle cx="36" cy="35" r=".8"/><circle cx="39" cy="34" r=".8"/></g>';
+  const m = p.m || 'smile';
+  if (m === 'grin') s += '<path d="M27.5 37.5 Q32 44 36.5 37.5Z" fill="#7a2a2a"/>';
+  else if (m === 'flat') s += '<path d="M29 39 H35" stroke="#7a3a2a" stroke-width="1.7" stroke-linecap="round"/>';
+  else s += '<path d="M28 38.5 Q32 41.5 36 38.5" stroke="#7a3a2a" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+  if (has('mustache')) s += '<path d="M25 35.5 Q28.5 32.5 32 35 Q35.5 32.5 39 35.5 Q35.5 37.5 32 36.5 Q28.5 37.5 25 35.5Z" fill="' + hair + '"/>';
+  if (has('glasses')) s += '<g fill="none" stroke="#2a2417" stroke-width="1.4"><circle cx="26.5" cy="30" r="4.3"/><circle cx="37.5" cy="30" r="4.3"/><path d="M30.8 29.6 H33.2"/></g>';
+  if (has('monocle')) s += '<circle cx="37.5" cy="30" r="5" fill="none" stroke="#c9a23a" stroke-width="1.5"/><path d="M42 33 Q47 40 44 50" stroke="#c9a23a" fill="none" stroke-width="1"/>';
+  if (has('patch')) s += '<ellipse cx="26.5" cy="30" rx="4.4" ry="3.8" fill="#1a1a1a"/><path d="M19.5 25 L45 34" stroke="#1a1a1a" stroke-width="1.2"/>';
+  const H = {
+    cap: '<path d="M18 27 Q18 13 32 13 Q46 13 46 27 Q32 22 18 27Z" fill="' + hc + '"/><path d="M30 24 Q44 22 53 27 Q41 28.5 30 27Z" fill="' + hc + '"/>',
+    tricorn: '<path d="M10 25 L32 8 L54 25 Q32 19 10 25Z" fill="' + hc + '"/><path d="M14 24 Q32 20 50 24" stroke="#d9a441" stroke-width="1.5" fill="none"/>',
+    top: '<rect x="21" y="3" width="22" height="19" rx="2" fill="' + hc + '"/><rect x="15" y="20" width="34" height="4.5" rx="2" fill="' + hc + '"/><rect x="21" y="15.5" width="22" height="3" fill="#d9a441"/>',
+    turban: '<ellipse cx="32" cy="19" rx="16" ry="9" fill="' + hc + '"/><path d="M18 20 Q32 12 46 20 M20 24 Q32 16 44 24" stroke="rgba(0,0,0,.25)" fill="none" stroke-width="1.6"/><circle cx="32" cy="14" r="2.2" fill="#c0392b"/>',
+    hood: '<path d="M15 36 Q12 10 32 10 Q52 10 49 36 Q46 20 32 19.5 Q18 20 15 36Z" fill="' + hc + '"/>',
+    wizard: '<path d="M17 24 L30 1 Q33 0 35 3 L47 24 Q32 20 17 24Z" fill="' + hc + '"/><ellipse cx="32" cy="24" rx="19" ry="3.6" fill="' + hc + '"/><path d="M20 22 Q32 25 44 22" stroke="#d9a441" stroke-width="1.6" fill="none"/>',
+    helm: '<path d="M18 29 Q17 10 32 10 Q47 10 46 29 L42 29 Q42 20 32 19 Q22 20 22 29Z" fill="' + hc + '"/><rect x="30.5" y="19" width="3" height="11" fill="' + hc + '"/>',
+    plume: '<path d="M12 25 Q32 14 52 25 Q32 30 12 25Z" fill="' + hc + '"/><path d="M40 20 Q52 6 57 8 Q55 20 44 24Z" fill="#f3ecd8"/><path d="M20 24 Q32 12 44 24Z" fill="' + hc + '"/>',
+    scarf: '<path d="M17 30 Q16 11 32 11 Q48 11 47 30 Q44 20 32 19 Q20 20 17 30Z" fill="' + hc + '"/><circle cx="46" cy="22" r="4" fill="' + hc + '"/><circle cx="26" cy="15" r="1.2" fill="#f3ecd8"/><circle cx="34" cy="13.5" r="1.2" fill="#f3ecd8"/><circle cx="41" cy="16" r="1.2" fill="#f3ecd8"/>',
+    bun: '<circle cx="32" cy="9.5" r="5.5" fill="' + hair + '"/><path d="M19.5 28 Q19 13 32 13 Q45 13 44.5 28 Q40 19 32 19 Q24 19 19.5 28Z" fill="' + hair + '"/>',
+    visor: '<path d="M17 24 H47 V20 Q32 15 17 20Z" fill="' + hc + '"/><path d="M15 24 H49 Q49 27.5 45 27.5 H19 Q15 27.5 15 24Z" fill="' + hc + '"/>',
+    bald: ''
+  };
+  s += H[hat] || '';
+  if (has('goggles')) s += '<path d="M19.5 22 H44.5" stroke="#3a3a3a" stroke-width="3"/><circle cx="26" cy="22" r="4.2" fill="#9ad0e0" stroke="#3a3a3a" stroke-width="1.6"/><circle cx="38" cy="22" r="4.2" fill="#9ad0e0" stroke="#3a3a3a" stroke-width="1.6"/>';
+  return s + '</svg>';
+}
+const SIL = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#1f3a2e"/><path d="M5 64 Q7 45 32 43 Q57 45 59 64Z" fill="#2c5242"/><ellipse cx="32" cy="30" rx="12.5" ry="13.5" fill="#2c5242"/><text x="32" y="37" text-anchor="middle" font-size="20" fill="#7aa690" font-family="sans-serif">?</text></svg>';
+
+const CAST = {
+  odette: { name: 'Odette', role: 'Dealer', line: 'Cards on the table.', p: { s: 2, h: '#2a1c10', o: '#5b2a3a', hat: 'visor', hc: '#1f7a52', m: 'smile', bg: '#cfd9c6' } },
+  pip: { name: 'Pip', role: 'Porter', line: 'Carry it? For a copper, sure.', p: { s: 0, h: '#8a4b1f', o: '#6b7f4a', hat: 'cap', hc: '#7a3b2a', x: ['freckles'], m: 'grin', bg: '#e4d7ae' } },
+  wren: { name: 'Wren', role: 'Apprentice', line: "I'll fetch more cards, quick as I can!", p: { s: 3, h: '#1d1410', o: '#3f6f8f', hat: 'hood', hc: '#2f5b73', m: 'grin', bg: '#cfdcd8' } },
+  mabel: { name: 'Mabel', role: 'Stallkeeper', line: 'Fresh goods, fair prices.', p: { s: 1, h: '#6b6b6b', o: '#a4523a', hat: 'scarf', hc: '#c9902f', m: 'smile', bg: '#ead7b8' } },
+  ozzy: { name: 'Ozzy', role: 'Gambler', line: 'Feeling lucky? I never am. Hardly ever.', p: { s: 2, h: '#1a1a1a', o: '#7a2f3f', hat: 'tricorn', hc: '#2b2b36', x: ['patch'], m: 'grin', bg: '#d6cbd6' } },
+  grimble: { name: 'Grimble', role: 'Haggler', line: 'Too cheap. Name a price, then double it.', p: { s: 0, h: '#6a5a4a', o: '#5a4a3a', hat: 'bald', x: ['mustache'], e: 's', m: 'flat', bg: '#d9cfae' } },
+  ines: { name: 'Ines', role: 'Bookkeeper', line: 'Every coin is written down.', p: { s: 4, h: '#1b1b22', o: '#2f4f4a', hat: 'bun', x: ['glasses'], m: 'smile', bg: '#cde0d6' } },
+  tariq: { name: 'Tariq', role: 'Caravaneer', line: 'The road is long. The margins are longer.', p: { s: 3, h: '#241a14', o: '#b8742b', hat: 'turban', hc: '#c9b27a', x: ['beard'], m: 'smile', bg: '#ecd9a8' } },
+  brunhild: { name: 'Brunhild', role: 'Vault keeper', line: 'Nothing leaves this vault unlogged.', p: { s: 1, h: '#c28a3a', o: '#4a4f6a', hat: 'helm', hc: '#8b93a3', m: 'flat', bg: '#cfd3dc' } },
+  moss: { name: 'Old Moss', role: 'Clockmaker', line: 'Time is generous to those who wait. Slightly.', p: { s: 0, h: '#dcdcdc', o: '#3a2f6a', hat: 'wizard', hc: '#3a2f6a', x: ['longbeard'], m: 'smile', bg: '#d3cde6' } },
+  hob: { name: 'Hob', role: 'Mint-master', line: 'Hot metal, hotter profits.', p: { s: 2, h: '#2a2018', o: '#6a4a2a', hat: 'bald', x: ['beard', 'goggles'], m: 'grin', bg: '#e2c9a6' } },
+  vance: { name: 'Lady Vance', role: 'Guildmistress', line: 'The Guild takes its cut. You keep the rest.', p: { s: 4, h: '#2a1630', o: '#6b2f6b', hat: 'plume', hc: '#8a3f8a', m: 'smile', bg: '#e4d0e6' } },
+  quill: { name: 'Mr. Quill', role: 'Collector', line: 'Rarities, all of them, in matched sets.', p: { s: 1, h: '#4a3a2a', o: '#3a3a3a', hat: 'top', hc: '#222', x: ['monocle', 'mustache'], m: 'smile', bg: '#d6d6c6' } },
+  ashcroft: { name: 'Ashcroft', role: 'Banker', line: 'I only lend to people who do not need it.', p: { s: 0, h: '#9a9a9a', o: '#1f2a3f', hat: 'top', hc: '#10131c', x: ['sideburns'], m: 'flat', bg: '#cdd3e0' } },
+  dot: { name: 'Dot', role: 'Tailor', line: 'Bigger pockets, bigger hands.', p: { s: 3, h: '#3a2012', o: '#5a8a6a', hat: 'bun', m: 'smile', bg: '#d6e3d0' } },
+  jory: { name: 'Jory', role: 'Courier', line: 'Quick hands, quicker feet.', p: { s: 1, h: '#a8501f', o: '#3a7a9a', hat: 'cap', hc: '#2a5a7a', x: ['freckles'], m: 'grin', bg: '#cfe0e6' } },
+  sable: { name: 'Sable', role: 'Broker', line: 'Friends pay less. Be my friend.', p: { s: 4, h: '#111', o: '#5a3a6a', hat: 'top', hc: '#2a1a35', x: ['glasses'], m: 'flat', bg: '#d9cfe3' } },
+  hettie: { name: 'Aunt Hettie', role: 'Family', line: 'Take some stalls. Family insists.', p: { s: 2, h: '#7a7a7a', o: '#8a4a4a', hat: 'scarf', hc: '#4a6a8a', m: 'smile', bg: '#ecd3d3' } }
 };
-const glyph = (k) => '<svg viewBox="0 0 32 32" aria-hidden="true">' + (G[k] || G.coin) + '</svg>';
 
 /* ---------- card definitions ---------- */
 const TAGS = { Coin: 'Coin', Draw: 'Draw', Grow: 'Grow', Boost: 'Boost', Luck: 'Luck' };
 const DEFS = [
-  { id: 'copper', name: 'Copper Haul', tag: 'Coin', shape: 'coin', cost: 10, unlock: 0, text: 'Make 2 gold.', play: () => 2 },
-  { id: 'apprentice', name: 'Apprentice', tag: 'Draw', shape: 'hand', cost: 30, unlock: 0, text: 'Draw 1 card. Make 1 gold.', play: (c, x) => { x.draw(1); return 1; } },
-  { id: 'stall', name: 'Market Stall', tag: 'Coin', shape: 'stall', cost: 45, unlock: 0, text: 'Make 5 gold.', play: () => 5 },
-  { id: 'die', name: 'Loaded Die', tag: 'Luck', shape: 'die', cost: 90, unlock: 80, text: 'Roll for 0 to 14 gold.', play: () => Math.floor(Math.random() * 15) },
-  { id: 'haggler', name: 'Haggler', tag: 'Coin', shape: 'scale', cost: 150, unlock: 200, text: 'Make 1 gold per other card in your hand.', play: (c, x) => x.hand.length - 1 },
-  { id: 'ledger', name: 'Ledger', tag: 'Grow', shape: 'book', cost: 220, unlock: 400, text: 'Make gold equal to its level. Gains a level each time it plays.', play: (c) => { c.v = c.v || 1; const g = c.v; c.v++; return g; } },
-  { id: 'caravan', name: 'Caravan', tag: 'Draw', shape: 'wheel', cost: 340, unlock: 650, text: 'Draw 2 cards. Make 4 gold.', play: (c, x) => { x.draw(2); return 4; } },
-  { id: 'treasury', name: 'Treasury', tag: 'Coin', shape: 'chest', cost: 480, unlock: 1000, text: 'Make 1 gold per 2 cards in your deck.', play: (c, x) => Math.floor(x.deckSize / 2) },
-  { id: 'hourglass', name: 'Hourglass', tag: 'Draw', shape: 'glass', cost: 650, unlock: 1600, text: 'Make 3 gold. The next turn comes 0.5 s sooner.', play: (c, x) => { x.cut += 0.5; return 3; } },
-  { id: 'mint', name: 'Mint', tag: 'Boost', shape: 'gear', cost: 950, unlock: 2400, text: 'Make 3 gold per Copper Haul in your hand.', play: (c, x) => 3 * x.hand.filter((u) => x.S.cards[u].id === 'copper').length },
-  { id: 'charter', name: 'Guild Charter', tag: 'Boost', shape: 'seal', cost: 1600, unlock: 3600, text: 'Adds 35% to all gold this turn.', play: (c, x) => { x.mult += 0.35; return 0; } },
-  { id: 'collector', name: 'Collector', tag: 'Boost', shape: 'gem', cost: 2600, unlock: 6000, text: 'Make 4 gold per different card in your hand.', play: (c, x) => 4 * new Set(x.hand.map((u) => x.S.cards[u].id)).size },
-  { id: 'banker', name: 'Banker', tag: 'Grow', shape: 'bank', cost: 6000, unlock: 12000, text: 'Make 1% of the gold you hold, up to 2,000.', play: (c, x) => Math.min(2000, Math.max(8, x.S.gold * 0.01)) }
+  { id: 'copper', name: 'Copper Haul', tag: 'Coin', who: 'pip', cost: 10, unlock: 0, text: 'Make 2 gold.', play: () => 2 },
+  { id: 'apprentice', name: 'Apprentice', tag: 'Draw', who: 'wren', cost: 30, unlock: 0, text: 'Draw 1 card. Make 1 gold.', play: (c, x) => { x.draw(1); return 1; } },
+  { id: 'stall', name: 'Market Stall', tag: 'Coin', who: 'mabel', cost: 45, unlock: 0, text: 'Make 5 gold.', play: () => 5 },
+  { id: 'die', name: 'Loaded Die', tag: 'Luck', who: 'ozzy', cost: 90, unlock: 80, text: 'Roll for 0 to 14 gold.', play: () => Math.floor(Math.random() * 15) },
+  { id: 'haggler', name: 'Haggler', tag: 'Coin', who: 'grimble', cost: 150, unlock: 200, text: 'Make 1 gold per other card in your hand.', play: (c, x) => x.hand.length - 1 },
+  { id: 'ledger', name: 'Ledger', tag: 'Grow', who: 'ines', cost: 220, unlock: 400, text: 'Make gold equal to its level. Gains a level each time it plays.', play: (c) => { c.v = c.v || 1; const g = c.v; c.v++; return g; } },
+  { id: 'caravan', name: 'Caravan', tag: 'Draw', who: 'tariq', cost: 340, unlock: 650, text: 'Draw 2 cards. Make 4 gold.', play: (c, x) => { x.draw(2); return 4; } },
+  { id: 'treasury', name: 'Treasury', tag: 'Coin', who: 'brunhild', cost: 480, unlock: 1000, text: 'Make 1 gold per 2 cards in your deck.', play: (c, x) => Math.floor(x.deckSize / 2) },
+  { id: 'hourglass', name: 'Hourglass', tag: 'Draw', who: 'moss', cost: 650, unlock: 1600, text: 'Make 3 gold. The next turn comes 0.5 s sooner.', play: (c, x) => { x.cut += 0.5; return 3; } },
+  { id: 'mint', name: 'Mint', tag: 'Boost', who: 'hob', cost: 950, unlock: 2400, text: 'Make 3 gold per Copper Haul in your hand.', play: (c, x) => 3 * x.hand.filter((u) => x.S.cards[u].id === 'copper').length },
+  { id: 'charter', name: 'Guild Charter', tag: 'Boost', who: 'vance', cost: 1600, unlock: 3600, text: 'Adds 35% to all gold this turn.', play: (c, x) => { x.mult += 0.35; return 0; } },
+  { id: 'collector', name: 'Collector', tag: 'Boost', who: 'quill', cost: 2600, unlock: 6000, text: 'Make 4 gold per different card in your hand.', play: (c, x) => 4 * new Set(x.hand.map((u) => x.S.cards[u].id)).size },
+  { id: 'banker', name: 'Banker', tag: 'Grow', who: 'ashcroft', cost: 6000, unlock: 12000, text: 'Make 1% of the gold you hold, up to 2,000.', play: (c, x) => Math.min(2000, Math.max(8, x.S.gold * 0.01)) }
 ];
 const DEF = Object.fromEntries(DEFS.map((d) => [d.id, d]));
 
 const PERKS = [
-  { id: 'hand', name: 'Deeper Pockets', text: 'Deal 1 more card each turn.', max: 4, cost: (l) => 2 * Math.pow(2, l) },
-  { id: 'speed', name: 'Quick Hands', text: 'Turns are 8% faster.', max: 10, cost: (l) => l + 1 },
-  { id: 'discount', name: 'Friendly Terms', text: 'Cards cost 5% less.', max: 8, cost: (l) => l + 1 },
-  { id: 'pack', name: 'Head Start', text: 'Begin each run with 1 more Market Stall.', max: 5, cost: (l) => 2 * (l + 1) }
+  { id: 'hand', who: 'dot', name: 'Deeper Pockets', text: 'Deal 1 more card each turn.', max: 4, cost: (l) => 2 * Math.pow(2, l) },
+  { id: 'speed', who: 'jory', name: 'Quick Hands', text: 'Turns are 8% faster.', max: 10, cost: (l) => l + 1 },
+  { id: 'discount', who: 'sable', name: 'Friendly Terms', text: 'Cards cost 5% less.', max: 8, cost: (l) => l + 1 },
+  { id: 'pack', who: 'hettie', name: 'Head Start', text: 'Begin each run with 1 more Market Stall.', max: 5, cost: (l) => 2 * (l + 1) }
 ];
 
 /* ---------- state ---------- */
@@ -280,7 +355,7 @@ let deckDirty = true;
 let perksDirty = true;
 
 function blank() {
-  return { v: 1, gold: 0, run: 0, life: 0, best: 0, renown: 0, spent: 0, retires: 0, turns: 0, turnsAll: 0,
+  return { v: 1, gold: 0, run: 0, life: 0, best: 0, renown: 0, spent: 0, retires: 0, tip: 0, turns: 0, turnsAll: 0,
     cards: {}, nextU: 1, draw: [], discard: [], bought: {}, trims: 0, t: 0, need: 4, skip: 0, ema: 0,
     legacy: { hand: 0, speed: 0, discount: 0, pack: 0 }, saved: Date.now() };
 }
@@ -360,6 +435,7 @@ function buy(id) {
   S.gold -= c; S.bought[id] = (S.bought[id] || 0) + 1;
   addCard(id, S.discard);
   deckDirty = true; refreshMarket();
+  speak(d.who, CAST[d.who].line, true);
 }
 function trim(id) {
   const c = trimCost();
@@ -371,18 +447,18 @@ function trim(id) {
   delete S.cards[u];
   S.draw = S.draw.filter((k) => k !== u); S.discard = S.discard.filter((k) => k !== u);
   S.gold -= c; S.trims++;
-  deckDirty = true;
+  deckDirty = true; speak('odette', 'Lighter deck, sharper hand.', true);
 }
 function buyPerk(id) {
   const p = PERKS.find((q) => q.id === id); const l = S.legacy[id];
   if (l >= p.max) return; const c = p.cost(l);
   if (renownFree() < c) return;
-  S.spent += c; S.legacy[id]++; perksDirty = true; refreshMarket();
+  S.spent += c; S.legacy[id]++; perksDirty = true; refreshMarket(); speak(p.who, CAST[p.who].line, true);
 }
 function retire() {
   const g = renownGain(); if (g < 1) return;
   S.renown += g; S.retires++;
-  newRun(); save(); say('Retired with ' + g + ' Renown. A fresh deck is waiting.');
+  newRun(); save(); say('Retired with ' + g + ' Renown. A fresh deck is waiting.'); speak('odette', 'A fresh start. The Guild remembers you.', true);
 }
 
 /* ---------- formatting ---------- */
@@ -397,7 +473,7 @@ const fmtInt = (n) => Math.floor(n).toLocaleString('en-US');
 
 /* ---------- rendering ---------- */
 const $ = (id) => document.getElementById(id);
-function cardHTML(d, extra) { return '<span class="ribbon">' + TAGS[d.tag] + '</span><span class="glyph">' + glyph(d.shape) + '</span><b class="cname">' + d.name + '</b><span class="ctext">' + d.text + '</span>' + (extra || ''); }
+function cardHTML(d, extra) { const c = CAST[d.who]; return '<span class="chead"><span class="portrait">' + portrait(c.p) + '</span><span class="cwho"><span class="ribbon">' + TAGS[d.tag] + '</span><i>' + c.name + '</i></span></span><b class="cname">' + d.name + '</b><span class="ctext">' + d.text + '</span>' + (extra || ''); }
 
 function renderHand() {
   const el = $('hand'); el.textContent = '';
@@ -438,7 +514,7 @@ function refreshMarket() {
     if (!open) {
       if (teased >= 2) { b.hidden = true; return; }
       teased++; b.hidden = false; b.disabled = true; b.classList.add('locked');
-      if (b.dataset.s !== state + d.id) { b.innerHTML = '<div class="card"><b class="cname">Locked</b><span class="ctext">Earn ' + fmtInt(d.unlock) + ' gold in a run to see this card.</span></div>'; b.dataset.s = state + d.id; }
+      if (b.dataset.s !== state + d.id) { b.innerHTML = '<div class="card"><span class="chead"><span class="portrait">' + SIL + '</span><span class="cwho"><span class="ribbon">Locked</span><i>Someone new</i></span></span><b class="cname">???</b><span class="ctext">Earn ' + fmtInt(d.unlock) + ' gold in a run to meet them.</span></div>'; b.dataset.s = state + d.id; }
       b.setAttribute('aria-label', 'Locked card. Earn ' + fmtInt(d.unlock) + ' gold in a run to unlock.');
       return;
     }
@@ -461,7 +537,7 @@ function renderDeck() {
   const tc = trimCost();
   DEFS.filter((d) => counts[d.id]).forEach((d) => {
     const r = document.createElement('div'); r.className = 'row';
-    r.innerHTML = '<span class="g">' + glyph(d.shape) + '</span><b>' + d.name + '</b><span class="count">×' + counts[d.id] + '</span>';
+    const w = CAST[d.who]; r.innerHTML = '<span class="g">' + portrait(w.p) + '</span><span class="rn"><b>' + d.name + '</b><small>' + w.name + ', ' + w.role + '</small></span><span class="count">×' + counts[d.id] + '</span>';
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.dataset.trim = d.id;
     btn.textContent = 'Remove ' + fmt(tc);
     btn.setAttribute('aria-label', 'Remove one ' + d.name + ' for ' + fmt(tc) + ' gold');
@@ -479,7 +555,7 @@ function renderPerks() {
   PERKS.forEach((p) => {
     const l = S.legacy[p.id]; const row = document.createElement('div'); row.className = 'perk';
     const maxed = l >= p.max; const c = maxed ? 0 : p.cost(l);
-    row.innerHTML = '<div><b>' + p.name + '</b><small>' + p.text + ' <span class="lv">Level ' + l + ' of ' + p.max + '</span></small></div>';
+    const w = CAST[p.who]; row.innerHTML = '<div class="pwho"><span class="g">' + portrait(w.p) + '</span><div><b>' + p.name + ' <span class="by">' + w.name + ', ' + w.role + '</span></b><small>' + p.text + ' <span class="lv">Level ' + l + ' of ' + p.max + '</span></small></div></div>';
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.dataset.perk = p.id; btn.dataset.cost = c;
     btn.textContent = maxed ? 'Maxed' : c + ' Renown'; btn.disabled = maxed || renownFree() < c;
     btn.addEventListener('click', () => buyPerk(p.id));
@@ -487,6 +563,31 @@ function renderPerks() {
   });
 }
 
+let spokeAt = 0;
+function speak(who, msg, force) {
+  const now = performance.now();
+  if (!force && now - spokeAt < 3500) return;
+  spokeAt = now;
+  const c = CAST[who];
+  $('avatar').innerHTML = portrait(c.p);
+  $('bwho').textContent = c.name + ' · ' + c.role;
+  $('btext').textContent = msg;
+  const b = $('bubble'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+}
+const CHAT = [
+  'Hustle works on every turn. Tap it, or press space.',
+  'Haggler gets better with a bigger hand. Deeper Pockets helps.',
+  'A Ledger levels up each time it plays, so keep it in the deck.',
+  'Guild Charters add together. Two of them add 70% to the turn.',
+  'A thin deck of good cards beats a thick deck of everything.',
+  'The Banker pays 1% of your gold, so save up before it plays.'
+];
+function tips() {
+  if (S.tip < 1 && S.gold >= 30) { S.tip = 1; speak('wren', 'You can afford a card now. Open the Market. I draw extra cards, hint hint.', true); }
+  else if (S.tip < 2 && deckSize() >= 12) { S.tip = 2; speak('odette', 'The deck is getting crowded, so each card plays less often. The Deck tab lets you pay to send weak ones away.', true); }
+  else if (S.tip < 3 && renownGain() >= 1) { S.tip = 3; speak('vance', 'You have earned enough to retire. Renown makes every future run stronger.', true); }
+  else if (performance.now() - spokeAt > 24000) speak('odette', CHAT[Math.floor(Math.random() * CHAT.length)], true);
+}
 function say(msg) { const t = $('toast'); t.textContent = msg; clearTimeout(say.k); say.k = setTimeout(() => { t.textContent = ''; }, 6000); }
 
 let hudTick = 0;
@@ -511,7 +612,7 @@ function hud() {
   const nxt = 2500 * Math.pow(g + 1, 2);
   $('gainHint').textContent = 'Next point at ' + fmtInt(nxt) + ' run gold.';
   $('retire').disabled = g < 1;
-  $('ren2').textContent = renownFree() + ' to spend';
+  $('ren2').textContent = renownFree() + ' Renown to spend';
 }
 
 /* ---------- loop ---------- */
@@ -519,7 +620,10 @@ function advance(dt) {
   S.t += dt; let guard = 0;
   while (S.t >= S.need && guard++ < 6) {
     S.t -= S.need;
+    const prev = S.ema;
     lastTurn = playTurn(); setNeed(); handDirty = true;
+    if (lastTurn.ids.indexOf('charter') >= 0 && Math.random() < 0.3) speak('vance', "The Guild's cut lifts the whole table.");
+    else if (S.turns > 6 && lastTurn.total > prev * 1.8) speak('odette', 'What a hand! +' + fmt(lastTurn.total) + ' gold.');
   }
   if (S.t > S.need) S.t = 0;
 }
@@ -534,6 +638,7 @@ function offline(sec) {
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
   say('Away for ' + (h ? h + ' h ' : '') + m + ' min: ' + n + ' turns made ' + fmt(S.run - g0) + ' gold.');
   handDirty = true; lastTurn = null;
+  speak('odette', 'Welcome back! The deck kept busy while you were away.', true);
 }
 
 let last = performance.now(); let saveT = 0;
@@ -547,7 +652,7 @@ function frame(now) {
   hud();
   saveT += dt; hudTick += dt;
   if (hudTick > 0.2) {
-    hudTick = 0; refreshMarket(); refreshDeckButtons();
+    hudTick = 0; refreshMarket(); refreshDeckButtons(); tips();
     document.querySelectorAll('button[data-perk]').forEach((b) => { const c = Number(b.dataset.cost); if (c) b.disabled = renownFree() < c; });
   }
   if (saveT > 5) { saveT = 0; save(); }
@@ -594,15 +699,18 @@ window.addEventListener('pagehide', save);
 
 /* ---------- boot ---------- */
 (function boot() {
+  let away0 = 0;
   let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
   S = (raw && load(raw)) || null;
   if (!S) { S = blank(); newRun(); }
   else {
     setNeed();
-    const away = (Date.now() - (S.saved || Date.now())) / 1000;
+    const away = (Date.now() - (S.saved || Date.now())) / 1000; away0 = away;
     if (away > 30) offline(away);
     S.t = 0; S.need = 0.4;
   }
+  speak('odette', away0 > 30 ? 'Welcome back to the market.' : 'Welcome to the market! Your deck plays itself every turn. Earn gold, then buy cards to grow the engine.', true);
+  refreshMarket();
   window.deckmonger = { get S() { return S; }, playTurn, buy, trim, advance, offline, retire, DEFS, costOf, renownGain, newRun, blank, setS: (s) => { S = s; } };
   last = performance.now();
   requestAnimationFrame(frame);
