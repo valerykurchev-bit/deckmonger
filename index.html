@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="An incremental deckbuilder: your deck plays itself, you buy and thin cards to grow the engine, then retire for permanent Renown.">
+<title>Deckmonger</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a card table. Felt panel with the live hand on top, a tabbed counter (market, deck, legacy) below. */
+:root {
+  color-scheme: dark;
+  --felt: #0f241d;
+  --felt-hi: #17352a;
+  --felt-line: #2b5a47;
+  --ivory: #f3ecd8;
+  --ivory-ink: #2a2417;
+  --ivory-dim: #6d6450;
+  --text: #ece6d2;
+  --text-dim: #9db3a6;
+  --brass: #dfaa47;
+  --brass-deep: #a97a22;
+  --coin: #a97a22;
+  --draw: #1f7a72;
+  --grow: #b4452c;
+  --mult: #6b4a9a;
+  --luck: #3d68a6;
+  --good: #7cd6a0;
+  --font-display: 'Bricolage Grotesque', 'Avenir Next', 'Trebuchet MS', sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: auto; }
+body {
+  margin: 0;
+  background: var(--felt);
+  background-image: radial-gradient(1200px 700px at 50% -10%, #1d4636 0%, transparent 70%), radial-gradient(900px 500px at 100% 100%, #0b1c16 0%, transparent 70%);
+  background-attachment: fixed;
+  color: var(--text);
+  font: 15px/1.45 var(--font-body);
+  padding-block: 14px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.mark { font: 700 clamp(28px, 5vw, 40px)/1 var(--font-display); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.mark span { color: var(--brass); }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.stat { display: flex; flex-direction: column; min-width: 0; }
+.stat small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.stat b { font: 500 22px/1.15 var(--font-mono); font-variant-numeric: tabular-nums; }
+.stat.gold b { color: var(--brass); font-size: 30px; }
+.stat.ren b { color: #c9b6ee; }
+
+/* table */
+.table { background: linear-gradient(180deg, var(--felt-hi), #12291f); border: 1px solid var(--felt-line); border-radius: 18px; padding: 16px; box-shadow: inset 0 0 0 5px #0f241d, inset 0 0 0 6px var(--felt-line); display: flex; flex-direction: column; gap: 14px; }
+.turnbar { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; }
+.turninfo { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--text-dim); font-size: 13px; }
+.turninfo b { color: var(--text); font-family: var(--font-mono); font-weight: 500; }
+.bar { grid-column: 1 / -1; height: 10px; background: #0b1c16; border-radius: 99px; overflow: hidden; border: 1px solid var(--felt-line); }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--brass-deep), var(--brass)); }
+.hustle { background: var(--brass); color: #2a1c05; border: 0; border-radius: 10px; padding: 9px 16px; font-weight: 700; letter-spacing: .01em; box-shadow: 0 2px 0 var(--brass-deep); }
+.hustle:active { transform: translateY(2px); box-shadow: none; }
+.hustle small { font-weight: 500; opacity: .7; margin-left: 6px; }
+.result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; min-height: 38px; }
+.result .big { font: 600 30px/1 var(--font-mono); color: var(--brass); font-variant-numeric: tabular-nums; }
+.result .why { color: var(--text-dim); font-size: 13px; }
+.hand { display: flex; flex-wrap: wrap; gap: 10px; min-height: 150px; align-content: flex-start; }
+
+/* cards */
+.card { position: relative; width: 108px; height: 150px; flex: none; background: var(--ivory); color: var(--ivory-ink); border-radius: 10px; padding: 8px 8px 8px; display: flex; flex-direction: column; gap: 3px; box-shadow: 0 1px 0 #fff8 inset, 0 3px 8px #0007; overflow: hidden; --suit: var(--coin); }
+.card.t-Coin { --suit: var(--coin); } .card.t-Draw { --suit: var(--draw); } .card.t-Grow { --suit: var(--grow); } .card.t-Boost { --suit: var(--mult); } .card.t-Luck { --suit: var(--luck); }
+.card .ribbon { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--suit); }
+.card .glyph { display: block; width: 34px; height: 34px; color: var(--suit); }
+.card .glyph svg { width: 100%; height: 100%; display: block; }
+.card .cname { font: 700 13px/1.1 var(--font-display); letter-spacing: -.005em; }
+.card .ctext { font-size: 10.5px; line-height: 1.25; color: var(--ivory-dim); }
+.card .out { position: absolute; top: 6px; right: 8px; font: 600 15px/1 var(--font-mono); color: var(--suit); }
+.card .lvl { position: absolute; bottom: 6px; right: 8px; font: 500 10px var(--font-mono); color: var(--ivory-dim); }
+.card.back { background: repeating-linear-gradient(45deg, #1d4a3a 0 6px, #163b2e 6px 12px); border: 3px solid var(--ivory); box-shadow: 0 3px 8px #0007; }
+.card.deal { animation: deal .32s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--i) * 45ms); }
+@keyframes deal { from { opacity: 0; transform: translateY(-16px) rotate(-4deg) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* counter (tabs) */
+.counter { background: #0d1f18; border: 1px solid var(--felt-line); border-radius: 18px; padding: 8px 16px 18px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--felt-line); margin: 0 -4px 14px; overflow-x: auto; }
+.tab { background: none; border: 0; padding: 12px 14px; color: var(--text-dim); font-weight: 700; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--brass); }
+.tab em { font-style: normal; color: var(--brass); font-family: var(--font-mono); font-weight: 500; margin-left: 6px; font-size: 12px; }
+.panel[hidden] { display: none; }
+.hint { color: var(--text-dim); font-size: 13px; margin: 0 0 12px; max-width: 70ch; }
+
+.market { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.mcard { display: flex; flex-direction: column; gap: 6px; background: none; border: 0; padding: 0; text-align: left; min-width: 0; }
+.mcard .card { width: 100%; height: 172px; transition: transform .12s; }
+.mcard:not(:disabled):hover .card { transform: translateY(-3px); }
+.mcard:disabled { cursor: not-allowed; }
+.mcard:disabled .card { filter: saturate(.55) brightness(.78); }
+.mcard .buy { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 13px; padding: 0 2px; }
+.mcard .cost { color: var(--brass); font-weight: 500; }
+.mcard:disabled .cost { color: var(--text-dim); }
+.mcard .own { color: var(--text-dim); font-size: 12px; }
+.mcard.locked .card { background: #14291f; color: var(--text-dim); box-shadow: none; border: 1px dashed var(--felt-line); align-items: center; justify-content: center; text-align: center; }
+.mcard.locked .card * { color: var(--text-dim); }
+
+.deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 14px; }
+.row { display: grid; grid-template-columns: 30px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--felt-line); border-radius: 10px; background: #10261d; min-width: 0; }
+.row .g { width: 28px; height: 28px; color: var(--brass); }
+.row .g svg { width: 100%; height: 100%; }
+.row b { font-family: var(--font-display); font-weight: 600; }
+.row .count { font: 500 16px var(--font-mono); }
+.btn { background: #1c4333; border: 1px solid var(--felt-line); border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 13px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:not(:disabled):hover { background: #245641; }
+.btn.warn { background: #5a2a1f; border-color: #8a4331; }
+.btn.go { background: var(--brass); color: #2a1c05; border: 0; padding: 10px 16px; }
+
+.legacy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+@media (min-width: 820px) { .legacy { grid-template-columns: 1fr 1.2fr; } }
+.retire { background: #14291f; border: 1px solid var(--felt-line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; align-content: start; }
+.retire h3, .perks h3 { margin: 0; font: 600 18px var(--font-display); }
+.retire .gain { font: 600 28px var(--font-mono); color: #c9b6ee; }
+.perk { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--felt-line); }
+.perk b { font-family: var(--font-display); font-weight: 600; }
+.perk small { color: var(--text-dim); display: block; }
+.perk .lv { font: 500 12px var(--font-mono); color: var(--text-dim); }
+
+.foot { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; color: var(--text-dim); font-size: 12.5px; }
+.foot input { background: #0b1c16; border: 1px solid var(--felt-line); color: var(--text); border-radius: 8px; padding: 6px 8px; font: 12px var(--font-mono); width: 180px; max-width: 100%; }
+.toast { min-height: 20px; color: var(--good); font-size: 13px; }
+
+@media (max-width: 520px) {
+  .card { width: 92px; height: 134px; padding: 6px; }
+  .card .ctext { font-size: 9.5px; }
+  .hand { gap: 7px; }
+  .stat.gold b { font-size: 26px; }
+  .turnbar { grid-template-columns: 1fr; }
+  .hustle { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .card.deal { animation: none; } .mcard .card { transition: none; } }
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <h1 class="mark">Deck<span>monger</span></h1>
+    <div class="stats" aria-live="off">
+      <div class="stat gold"><small>Gold</small><b id="gold">0</b></div>
+      <div class="stat"><small>Per second</small><b id="gps">0</b></div>
+      <div class="stat ren"><small>Renown</small><b id="renown">0</b></div>
+    </div>
+  </header>
+
+  <section class="table" aria-label="Table">
+    <div class="turnbar">
+      <div class="turninfo">
+        <span>Turn <b id="turnNo">1</b></span>
+        <span>Deck <b id="deckN">6</b></span>
+        <span>Draw pile <b id="drawN">6</b></span>
+        <span>Discard <b id="discN">0</b></span>
+        <span>Gold bonus <b id="bonus">×1.0</b></span>
+      </div>
+      <button class="hustle" id="hustle" type="button" aria-label="Hustle: speed up the current turn">Hustle<small>space</small></button>
+      <div class="bar" role="progressbar" aria-label="Turn progress" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
+    </div>
+    <div class="result"><span class="big" id="resBig">+0</span><span class="why" id="resWhy">Your first hand is being dealt.</span></div>
+    <div class="hand" id="hand"></div>
+  </section>
+
+  <section class="counter">
+    <div class="tabs" role="tablist" aria-label="Counter">
+      <button class="tab" role="tab" id="tab-market" aria-selected="true" aria-controls="p-market" type="button">Market</button>
+      <button class="tab" role="tab" id="tab-deck" aria-selected="false" aria-controls="p-deck" type="button">Deck<em id="deckBadge"></em></button>
+      <button class="tab" role="tab" id="tab-legacy" aria-selected="false" aria-controls="p-legacy" type="button">Legacy<em id="legBadge"></em></button>
+    </div>
+
+    <div class="panel" id="p-market" role="tabpanel" aria-labelledby="tab-market">
+      <p class="hint">Every card you buy goes to the discard pile and joins the next shuffle. More cards mean more gold per card, but each one shows up less often, so thin the deck as you go.</p>
+      <div class="market" id="market"></div>
+    </div>
+
+    <div class="panel" id="p-deck" role="tabpanel" aria-labelledby="tab-deck" hidden>
+      <p class="hint">Remove a card to make the rest of your deck appear more often. Each removal costs more than the last, and a deck keeps at least 3 cards. The price resets when you retire.</p>
+      <div class="deck" id="deck"></div>
+    </div>
+
+    <div class="panel" id="p-legacy" role="tabpanel" aria-labelledby="tab-legacy" hidden>
+      <div class="legacy">
+        <div class="retire">
+          <h3>Retire from the market</h3>
+          <p class="hint" style="margin:0">Start over with a fresh deck and keep Renown. Every Renown point you have ever earned adds 10% to all gold, and you can spend it on perks.</p>
+          <div>Run gold earned: <b class="num" id="runGold">0</b></div>
+          <div class="gain" id="gain">+0 Renown</div>
+          <small class="hint" id="gainHint" style="margin:0">Next point at 2,500 run gold.</small>
+          <div><button class="btn go" id="retire" type="button">Retire</button></div>
+        </div>
+        <div class="perks">
+          <h3>Perks <span class="num" id="ren2" style="font-weight:400;color:#c9b6ee"></span></h3>
+          <div id="perks"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span class="toast" id="toast" role="status"></span>
+    <button class="btn" id="export" type="button">Copy save</button>
+    <input id="importBox" type="text" placeholder="Paste a save here" aria-label="Paste a save">
+    <button class="btn" id="import" type="button">Load</button>
+    <button class="btn warn" id="wipe" type="button">Erase progress</button>
+    <span>Progress is saved in this browser.</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- glyphs ---------- */
+const G = {
+  coin: '<circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/>',
+  stall: '<path d="M4 13 L8 6 H24 L28 13 Z" fill="currentColor"/><rect x="7" y="15" width="18" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2.4"/>',
+  hand: '<rect x="5" y="9" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="13" y="5" width="14" height="18" rx="2" fill="currentColor"/>',
+  die: '<rect x="5" y="5" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/><circle cx="20" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="20" r="2.2" fill="currentColor"/>',
+  scale: '<path d="M16 5 V26 M9 26 H23 M6 11 H26" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M3 18 L6 11 L9 18 Z M23 18 L26 11 L29 18 Z" fill="currentColor"/>',
+  book: '<path d="M6 6 H22 a4 4 0 0 1 4 4 V26 H10 a4 4 0 0 1 -4 -4 Z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11 12 H21 M11 17 H21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  wheel: '<circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 5 V27 M5 16 H27 M8.5 8.5 L23.5 23.5 M23.5 8.5 L8.5 23.5" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16" r="3" fill="currentColor"/>',
+  chest: '<path d="M5 14 a11 9 0 0 1 22 0 Z" fill="currentColor"/><rect x="5" y="14" width="22" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="14" y="16" width="4" height="5" fill="currentColor"/>',
+  glass: '<path d="M8 5 H24 M8 27 H24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M10 5 L22 5 L16 16 Z M16 16 L22 27 L10 27 Z" fill="currentColor"/>',
+  gear: '<path d="M16 4 L19 10 L26 9 L22 15 L28 19 L21 21 L21 28 L16 23 L11 28 L11 21 L4 19 L10 15 L6 9 L13 10 Z" fill="currentColor"/><circle cx="16" cy="17" r="3.5" fill="#f3ecd8"/>',
+  seal: '<circle cx="16" cy="16" r="11" fill="currentColor"/><path d="M16 8 L18.4 13.6 L24.4 14 L19.8 17.8 L21.2 23.6 L16 20.4 L10.8 23.6 L12.2 17.8 L7.6 14 L13.6 13.6 Z" fill="#f3ecd8"/>',
+  gem: '<path d="M9 6 H23 L28 13 L16 27 L4 13 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M4 13 H28 M12 13 L16 27 L20 13 L16 6 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  bank: '<path d="M4 12 L16 5 L28 12 Z" fill="currentColor"/><path d="M8 15 V24 M14 15 V24 M20 15 V24 M26 15 V24 M4 27 H28" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'
+};
+const glyph = (k) => '<svg viewBox="0 0 32 32" aria-hidden="true">' + (G[k] || G.coin) + '</svg>';
+
+/* ---------- card definitions ---------- */
+const TAGS = { Coin: 'Coin', Draw: 'Draw', Grow: 'Grow', Boost: 'Boost', Luck: 'Luck' };
+const DEFS = [
+  { id: 'copper', name: 'Copper Haul', tag: 'Coin', shape: 'coin', cost: 10, unlock: 0, text: 'Make 2 gold.', play: () => 2 },
+  { id: 'apprentice', name: 'Apprentice', tag: 'Draw', shape: 'hand', cost: 30, unlock: 0, text: 'Draw 1 card. Make 1 gold.', play: (c, x) => { x.draw(1); return 1; } },
+  { id: 'stall', name: 'Market Stall', tag: 'Coin', shape: 'stall', cost: 45, unlock: 0, text: 'Make 5 gold.', play: () => 5 },
+  { id: 'die', name: 'Loaded Die', tag: 'Luck', shape: 'die', cost: 90, unlock: 80, text: 'Roll for 0 to 14 gold.', play: () => Math.floor(Math.random() * 15) },
+  { id: 'haggler', name: 'Haggler', tag: 'Coin', shape: 'scale', cost: 150, unlock: 200, text: 'Make 1 gold per other card in your hand.', play: (c, x) => x.hand.length - 1 },
+  { id: 'ledger', name: 'Ledger', tag: 'Grow', shape: 'book', cost: 220, unlock: 400, text: 'Make gold equal to its level. Gains a level each time it plays.', play: (c) => { c.v = c.v || 1; const g = c.v; c.v++; return g; } },
+  { id: 'caravan', name: 'Caravan', tag: 'Draw', shape: 'wheel', cost: 340, unlock: 650, text: 'Draw 2 cards. Make 4 gold.', play: (c, x) => { x.draw(2); return 4; } },
+  { id: 'treasury', name: 'Treasury', tag: 'Coin', shape: 'chest', cost: 480, unlock: 1000, text: 'Make 1 gold per 2 cards in your deck.', play: (c, x) => Math.floor(x.deckSize / 2) },
+  { id: 'hourglass', name: 'Hourglass', tag: 'Draw', shape: 'glass', cost: 650, unlock: 1600, text: 'Make 3 gold. The next turn comes 0.5 s sooner.', play: (c, x) => { x.cut += 0.5; return 3; } },
+  { id: 'mint', name: 'Mint', tag: 'Boost', shape: 'gear', cost: 950, unlock: 2400, text: 'Make 3 gold per Copper Haul in your hand.', play: (c, x) => 3 * x.hand.filter((u) => x.S.cards[u].id === 'copper').length },
+  { id: 'charter', name: 'Guild Charter', tag: 'Boost', shape: 'seal', cost: 1600, unlock: 3600, text: 'Adds 35% to all gold this turn.', play: (c, x) => { x.mult += 0.35; return 0; } },
+  { id: 'collector', name: 'Collector', tag: 'Boost', shape: 'gem', cost: 2600, unlock: 6000, text: 'Make 4 gold per different card in your hand.', play: (c, x) => 4 * new Set(x.hand.map((u) => x.S.cards[u].id)).size },
+  { id: 'banker', name: 'Banker', tag: 'Grow', shape: 'bank', cost: 6000, unlock: 12000, text: 'Make 1% of the gold you hold, up to 2,000.', play: (c, x) => Math.min(2000, Math.max(8, x.S.gold * 0.01)) }
+];
+const DEF = Object.fromEntries(DEFS.map((d) => [d.id, d]));
+
+const PERKS = [
+  { id: 'hand', name: 'Deeper Pockets', text: 'Deal 1 more card each turn.', max: 4, cost: (l) => 2 * Math.pow(2, l) },
+  { id: 'speed', name: 'Quick Hands', text: 'Turns are 8% faster.', max: 10, cost: (l) => l + 1 },
+  { id: 'discount', name: 'Friendly Terms', text: 'Cards cost 5% less.', max: 8, cost: (l) => l + 1 },
+  { id: 'pack', name: 'Head Start', text: 'Begin each run with 1 more Market Stall.', max: 5, cost: (l) => 2 * (l + 1) }
+];
+
+/* ---------- state ---------- */
+const KEY = 'deckmonger-v1';
+let S = null;
+let lastTurn = null;
+let handDirty = true;
+let deckDirty = true;
+let perksDirty = true;
+
+function blank() {
+  return { v: 1, gold: 0, run: 0, life: 0, best: 0, renown: 0, spent: 0, retires: 0, turns: 0, turnsAll: 0,
+    cards: {}, nextU: 1, draw: [], discard: [], bought: {}, trims: 0, t: 0, need: 4, skip: 0, ema: 0,
+    legacy: { hand: 0, speed: 0, discount: 0, pack: 0 }, saved: Date.now() };
+}
+const turnTime = () => Math.max(0.9, 4 * Math.pow(0.92, S.legacy.speed));
+const handSize = () => 5 + S.legacy.hand;
+const metaMult = () => 1 + 0.1 * S.renown;
+const deckSize = () => Object.keys(S.cards).length;
+const costOf = (d) => Math.ceil(d.cost * Math.pow(1.18, S.bought[d.id] || 0) * (1 - 0.05 * S.legacy.discount));
+const trimCost = () => Math.ceil(15 * Math.pow(1.45, S.trims));
+const renownGain = () => Math.floor(Math.sqrt(S.run / 2500));
+const renownFree = () => S.renown - S.spent;
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const addCard = (id, pile) => { const u = S.nextU++; S.cards[u] = { id, v: 0 }; pile.push(u); return u; };
+
+function newRun() {
+  S.gold = 12; S.run = 0; S.cards = {}; S.nextU = 1; S.draw = []; S.discard = []; S.bought = {}; S.trims = 0; S.skip = 0; S.ema = 0; S.turns = 0;
+  for (let i = 0; i < 5; i++) addCard('copper', S.draw);
+  addCard('apprentice', S.draw);
+  for (let i = 0; i < S.legacy.pack; i++) addCard('stall', S.draw);
+  S.draw = shuffle(S.draw);
+  S.need = 0; S.t = 0;
+  lastTurn = null; handDirty = deckDirty = perksDirty = true;
+}
+
+function save() {
+  try { S.saved = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage may be blocked */ }
+}
+function load(raw) {
+  try {
+    const o = JSON.parse(raw);
+    if (!o || o.v !== 1 || typeof o.cards !== 'object') return null;
+    const b = blank();
+    return Object.assign(b, o, { legacy: Object.assign(b.legacy, o.legacy || {}) });
+  } catch (e) { return null; }
+}
+
+/* ---------- turn engine ---------- */
+function drawOne() {
+  if (!S.draw.length) {
+    if (!S.discard.length) return null;
+    S.draw = shuffle(S.discard); S.discard = [];
+  }
+  return S.draw.pop();
+}
+
+function playTurn() {
+  const hand = [];
+  const n = handSize();
+  for (let i = 0; i < n; i++) { const u = drawOne(); if (u == null) break; hand.push(u); }
+  const x = { S, hand, mult: 1, cut: 0, deckSize: deckSize(),
+    draw: (k) => { for (let j = 0; j < k && hand.length < 14; j++) { const u = drawOne(); if (u != null) hand.push(u); } } };
+  const outs = [];
+  const lv = [];
+  let base = 0;
+  for (let i = 0; i < hand.length; i++) {
+    const inst = S.cards[hand[i]];
+    lv[i] = inst.v || 0;
+    const g = DEF[inst.id].play(inst, x) || 0;
+    outs[i] = g; base += g;
+  }
+  const mult = x.mult * metaMult();
+  const total = base * mult;
+  S.gold += total; S.run += total; S.life += total; S.turns++; S.turnsAll++;
+  if (S.run > S.best) S.best = S.run;
+  S.discard.push(...hand);
+  S.skip = Math.min(1.5, x.cut);
+  S.ema = S.ema ? S.ema * 0.8 + total * 0.2 : total;
+  return { hand: hand.slice(), ids: hand.map((u) => S.cards[u].id), outs, lv, base, mult, total, charter: x.mult };
+}
+function setNeed() { S.need = Math.max(0.8, turnTime() - S.skip); S.skip = 0; }
+
+/* ---------- actions ---------- */
+function unlocked(d) { return d.unlock <= S.best; }
+function buy(id) {
+  const d = DEF[id]; const c = costOf(d);
+  if (!unlocked(d) || S.gold < c) return;
+  S.gold -= c; S.bought[id] = (S.bought[id] || 0) + 1;
+  addCard(id, S.discard);
+  deckDirty = true; refreshMarket();
+}
+function trim(id) {
+  const c = trimCost();
+  if (S.gold < c || deckSize() <= 3) return;
+  const us = Object.keys(S.cards).filter((u) => S.cards[u].id === id);
+  if (!us.length) return;
+  us.sort((a, b) => (S.cards[a].v || 0) - (S.cards[b].v || 0));
+  const u = Number(us[0]);
+  delete S.cards[u];
+  S.draw = S.draw.filter((k) => k !== u); S.discard = S.discard.filter((k) => k !== u);
+  S.gold -= c; S.trims++;
+  deckDirty = true;
+}
+function buyPerk(id) {
+  const p = PERKS.find((q) => q.id === id); const l = S.legacy[id];
+  if (l >= p.max) return; const c = p.cost(l);
+  if (renownFree() < c) return;
+  S.spent += c; S.legacy[id]++; perksDirty = true; refreshMarket();
+}
+function retire() {
+  const g = renownGain(); if (g < 1) return;
+  S.renown += g; S.retires++;
+  newRun(); save(); say('Retired with ' + g + ' Renown. A fresh deck is waiting.');
+}
+
+/* ---------- formatting ---------- */
+const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx'];
+function fmt(n) {
+  if (!isFinite(n)) return '0';
+  if (n < 1000) return n < 10 && Math.abs(n - Math.round(n)) > 0.05 ? n.toFixed(1) : String(Math.floor(n + 1e-9));
+  let i = 0; while (n >= 1000 && i < SUF.length - 1) { n /= 1000; i++; }
+  return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : String(Math.floor(n))) + SUF[i];
+}
+const fmtInt = (n) => Math.floor(n).toLocaleString('en-US');
+
+/* ---------- rendering ---------- */
+const $ = (id) => document.getElementById(id);
+function cardHTML(d, extra) { return '<span class="ribbon">' + TAGS[d.tag] + '</span><span class="glyph">' + glyph(d.shape) + '</span><b class="cname">' + d.name + '</b><span class="ctext">' + d.text + '</span>' + (extra || ''); }
+
+function renderHand() {
+  const el = $('hand'); el.textContent = '';
+  if (!lastTurn) {
+    for (let i = 0; i < handSize(); i++) { const b = document.createElement('div'); b.className = 'card back'; el.appendChild(b); }
+    $('resBig').textContent = '+0'; $('resWhy').textContent = 'Your first hand is being dealt.';
+    return;
+  }
+  const t = lastTurn;
+  t.ids.forEach((id, i) => {
+    const d = DEF[id]; const c = document.createElement('div');
+    c.className = 'card deal t-' + d.tag; c.style.setProperty('--i', Math.min(i, 12));
+    const lvl = id === 'ledger' ? '<span class="lvl">lvl ' + (t.lv[i] || 1) + '</span>' : '';
+    c.innerHTML = cardHTML(d, '<span class="out">' + (t.outs[i] ? '+' + fmt(t.outs[i]) : '') + '</span>' + lvl);
+    el.appendChild(c);
+  });
+  $('resBig').textContent = '+' + fmt(t.total);
+  $('resWhy').textContent = fmt(t.base) + ' from ' + t.ids.length + ' cards' + (t.mult > 1.001 ? ' × ' + t.mult.toFixed(2) : '');
+}
+
+let marketBuilt = false;
+const mEls = {};
+function buildMarket() {
+  const root = $('market'); root.textContent = '';
+  DEFS.forEach((d) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mcard';
+    b.addEventListener('click', () => buy(d.id));
+    root.appendChild(b); mEls[d.id] = b;
+  });
+  marketBuilt = true;
+}
+function refreshMarket() {
+  if (!marketBuilt) buildMarket();
+  let teased = 0;
+  DEFS.forEach((d) => {
+    const b = mEls[d.id]; const open = unlocked(d);
+    const state = open ? 'o' + (S.bought[d.id] || 0) + '|' + costOf(d) : 'l';
+    if (!open) {
+      if (teased >= 2) { b.hidden = true; return; }
+      teased++; b.hidden = false; b.disabled = true; b.classList.add('locked');
+      if (b.dataset.s !== state + d.id) { b.innerHTML = '<div class="card"><b class="cname">Locked</b><span class="ctext">Earn ' + fmtInt(d.unlock) + ' gold in a run to see this card.</span></div>'; b.dataset.s = state + d.id; }
+      b.setAttribute('aria-label', 'Locked card. Earn ' + fmtInt(d.unlock) + ' gold in a run to unlock.');
+      return;
+    }
+    b.hidden = false; b.classList.remove('locked');
+    const c = costOf(d); const ok = S.gold >= c;
+    b.disabled = !ok;
+    const key = state;
+    if (b.dataset.s !== key) {
+      b.innerHTML = '<div class="card t-' + d.tag + '">' + cardHTML(d) + '</div><div class="buy"><span class="cost">' + fmt(c) + ' gold</span><span class="own">bought ' + (S.bought[d.id] || 0) + '</span></div>';
+      b.dataset.s = key;
+    }
+    b.setAttribute('aria-label', 'Buy ' + d.name + ' for ' + fmt(c) + ' gold. ' + d.text);
+  });
+}
+
+function renderDeck() {
+  const root = $('deck'); root.textContent = '';
+  const counts = {};
+  Object.values(S.cards).forEach((c) => { counts[c.id] = (counts[c.id] || 0) + 1; });
+  const tc = trimCost();
+  DEFS.filter((d) => counts[d.id]).forEach((d) => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<span class="g">' + glyph(d.shape) + '</span><b>' + d.name + '</b><span class="count">×' + counts[d.id] + '</span>';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.dataset.trim = d.id;
+    btn.textContent = 'Remove ' + fmt(tc);
+    btn.setAttribute('aria-label', 'Remove one ' + d.name + ' for ' + fmt(tc) + ' gold');
+    btn.addEventListener('click', () => trim(d.id));
+    r.appendChild(btn); root.appendChild(r);
+  });
+}
+function refreshDeckButtons() {
+  const tc = trimCost(); const lock = deckSize() <= 3;
+  $('deck').querySelectorAll('button[data-trim]').forEach((b) => { b.disabled = lock || S.gold < tc; });
+}
+
+function renderPerks() {
+  const root = $('perks'); root.textContent = '';
+  PERKS.forEach((p) => {
+    const l = S.legacy[p.id]; const row = document.createElement('div'); row.className = 'perk';
+    const maxed = l >= p.max; const c = maxed ? 0 : p.cost(l);
+    row.innerHTML = '<div><b>' + p.name + '</b><small>' + p.text + ' <span class="lv">Level ' + l + ' of ' + p.max + '</span></small></div>';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.dataset.perk = p.id; btn.dataset.cost = c;
+    btn.textContent = maxed ? 'Maxed' : c + ' Renown'; btn.disabled = maxed || renownFree() < c;
+    btn.addEventListener('click', () => buyPerk(p.id));
+    row.appendChild(btn); root.appendChild(row);
+  });
+}
+
+function say(msg) { const t = $('toast'); t.textContent = msg; clearTimeout(say.k); say.k = setTimeout(() => { t.textContent = ''; }, 6000); }
+
+let hudTick = 0;
+function hud() {
+  $('gold').textContent = fmt(S.gold);
+  const tt = Math.max(0.8, S.need || turnTime());
+  $('gps').textContent = fmt(S.ema / tt);
+  $('renown').textContent = String(S.renown);
+  $('turnNo').textContent = String(S.turns + (S.turns === 0 ? 1 : 0));
+  $('deckN').textContent = String(deckSize());
+  $('drawN').textContent = String(S.draw.length);
+  $('discN').textContent = String(S.discard.length);
+  $('bonus').textContent = '×' + metaMult().toFixed(1);
+  const pct = Math.max(0, Math.min(1, S.t / Math.max(0.1, S.need)));
+  $('fill').style.width = (pct * 100).toFixed(1) + '%';
+  $('fill').parentNode.setAttribute('aria-valuenow', String(Math.round(pct * 100)));
+  $('deckBadge').textContent = String(deckSize());
+  const g = renownGain();
+  $('legBadge').textContent = g > 0 ? '+' + g : (renownFree() > 0 ? String(renownFree()) : '');
+  $('runGold').textContent = fmtInt(S.run);
+  $('gain').textContent = '+' + g + ' Renown';
+  const nxt = 2500 * Math.pow(g + 1, 2);
+  $('gainHint').textContent = 'Next point at ' + fmtInt(nxt) + ' run gold.';
+  $('retire').disabled = g < 1;
+  $('ren2').textContent = renownFree() + ' to spend';
+}
+
+/* ---------- loop ---------- */
+function advance(dt) {
+  S.t += dt; let guard = 0;
+  while (S.t >= S.need && guard++ < 6) {
+    S.t -= S.need;
+    lastTurn = playTurn(); setNeed(); handDirty = true;
+  }
+  if (S.t > S.need) S.t = 0;
+}
+function offline(sec) {
+  sec = Math.min(sec, 4 * 3600);
+  const tt = turnTime(); const n = Math.floor(sec / tt);
+  if (n < 1) return;
+  const g0 = S.run; const sim = Math.min(n, 3000);
+  for (let i = 0; i < sim; i++) playTurn();
+  if (n > sim) { const extra = (S.run - g0) * (n / sim - 1); S.gold += extra; S.run += extra; S.life += extra; if (S.run > S.best) S.best = S.run; }
+  S.skip = 0; S.t = 0; setNeed();
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+  say('Away for ' + (h ? h + ' h ' : '') + m + ' min: ' + n + ' turns made ' + fmt(S.run - g0) + ' gold.');
+  handDirty = true; lastTurn = null;
+}
+
+let last = performance.now(); let saveT = 0;
+function frame(now) {
+  let dt = (now - last) / 1000; last = now;
+  if (dt > 2) { offline(dt); dt = 0; }
+  advance(Math.min(dt, 0.5));
+  if (handDirty) { renderHand(); handDirty = false; }
+  if (deckDirty) { renderDeck(); deckDirty = false; }
+  if (perksDirty) { renderPerks(); perksDirty = false; }
+  hud();
+  saveT += dt; hudTick += dt;
+  if (hudTick > 0.2) {
+    hudTick = 0; refreshMarket(); refreshDeckButtons();
+    document.querySelectorAll('button[data-perk]').forEach((b) => { const c = Number(b.dataset.cost); if (c) b.disabled = renownFree() < c; });
+  }
+  if (saveT > 5) { saveT = 0; save(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- wiring ---------- */
+function hustle() { S.t += 0.4; }
+$('hustle').addEventListener('click', hustle);
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && !/^(INPUT|TEXTAREA|BUTTON)$/.test(document.activeElement.tagName)) { e.preventDefault(); hustle(); }
+});
+['market', 'deck', 'legacy'].forEach((k) => {
+  $('tab-' + k).addEventListener('click', () => {
+    ['market', 'deck', 'legacy'].forEach((j) => { $('tab-' + j).setAttribute('aria-selected', String(j === k)); $('p-' + j).hidden = j !== k; });
+  });
+});
+let retireArmed = 0;
+$('retire').addEventListener('click', () => {
+  if (!retireArmed) { retireArmed = 1; $('retire').textContent = 'Confirm: retire now'; setTimeout(() => { retireArmed = 0; $('retire').textContent = 'Retire'; }, 4000); return; }
+  retireArmed = 0; $('retire').textContent = 'Retire'; retire();
+});
+$('export').addEventListener('click', () => {
+  const s = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  const done = () => say('Save copied. Paste it on another device to continue.');
+  try { navigator.clipboard.writeText(s).then(done, () => { $('importBox').value = s; $('importBox').select(); say('Copy failed. The save is in the box, select and copy it.'); }); }
+  catch (e) { $('importBox').value = s; $('importBox').select(); say('The save is in the box, select and copy it.'); }
+});
+$('import').addEventListener('click', () => {
+  try {
+    const o = load(decodeURIComponent(escape(atob($('importBox').value.trim()))));
+    if (!o) throw new Error('bad');
+    S = o; setNeed(); lastTurn = null; handDirty = deckDirty = perksDirty = true; marketBuilt = false; save(); say('Save loaded.');
+  } catch (e) { say('That does not look like a Deckmonger save.'); }
+});
+let wipeArmed = 0;
+$('wipe').addEventListener('click', () => {
+  if (!wipeArmed) { wipeArmed = 1; $('wipe').textContent = 'Click again to erase everything'; setTimeout(() => { wipeArmed = 0; $('wipe').textContent = 'Erase progress'; }, 4000); return; }
+  wipeArmed = 0; $('wipe').textContent = 'Erase progress';
+  S = blank(); newRun(); marketBuilt = false; save(); say('Progress erased.');
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+window.addEventListener('pagehide', save);
+
+/* ---------- boot ---------- */
+(function boot() {
+  let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+  S = (raw && load(raw)) || null;
+  if (!S) { S = blank(); newRun(); }
+  else {
+    setNeed();
+    const away = (Date.now() - (S.saved || Date.now())) / 1000;
+    if (away > 30) offline(away);
+    S.t = 0; S.need = 0.4;
+  }
+  window.deckmonger = { get S() { return S; }, playTurn, buy, trim, advance, offline, retire, DEFS, costOf, renownGain, newRun, blank, setS: (s) => { S = s; } };
+  last = performance.now();
+  requestAnimationFrame(frame);
+})();
+})();
+</script>
+
+</body>
+</html>
