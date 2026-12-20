@@ -71,6 +71,19 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .bubble.pop { animation: pop .28s ease-out; }
 @keyframes pop { from { transform: translateY(5px); opacity: .35; } to { transform: none; opacity: 1; } }
 
+/* sound button + effects */
+.iconbtn { align-self: center; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--felt-line); background: #17352a; color: var(--text); display: grid; place-items: center; padding: 0; }
+.iconbtn[aria-pressed="false"] { color: var(--text-dim); background: #10261d; }
+.iconbtn:hover { background: #1f4536; }
+.burst { position: absolute; z-index: 7; pointer-events: none; filter: drop-shadow(0 0 6px currentColor); }
+.burst svg { width: 100%; height: 100%; display: block; }
+.slash { position: absolute; z-index: 7; width: 80px; height: 4px; border-radius: 4px; pointer-events: none; background: linear-gradient(90deg, transparent, #fff 35%, #fff 65%, transparent); box-shadow: 0 0 8px #fff; transform-origin: center; }
+.flash { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.banner { position: absolute; left: 50%; top: 40%; z-index: 9; pointer-events: none; font: 800 clamp(26px, 6vw, 40px)/1 var(--font-display); letter-spacing: .04em; color: #ffe29a; text-shadow: 0 2px 0 #7a4a0a, 0 0 18px #dfaa47, 0 4px 14px #000; white-space: nowrap; }
+.banner.boss { color: #ffb199; text-shadow: 0 2px 0 #6a1a0a, 0 0 22px #ff6b4a, 0 4px 14px #000; }
+.float.crit { color: #ff9c4a; font-size: 26px; text-shadow: 0 0 10px #ff6b1a, 0 2px 3px #000c; }
+.arena.bossfight { border-color: var(--brass); box-shadow: inset 0 0 0 1px #dfaa4755, 0 0 18px #dfaa4733; }
+
 /* battle */
 .arena { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; min-height: 178px; padding: 12px 14px 16px; border-radius: 14px; border: 1px solid var(--felt-line); background: linear-gradient(180deg, #1b3d31 0%, #12291f 62%, #0b1c16 62%, #0b1c16 100%); overflow: hidden; }
 .party { display: flex; flex-wrap: wrap; gap: 8px 6px; align-items: flex-end; align-content: flex-end; flex: 1; min-width: 0; position: relative; z-index: 2; }
@@ -211,6 +224,7 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
       <div class="stat gold"><small>Gold</small><b id="gold">0</b></div>
       <div class="stat"><small>Per second</small><b id="gps">0</b></div>
       <div class="stat ren"><small>Renown</small><b id="renown">0</b></div>
+      <button class="iconbtn" id="snd" type="button" aria-pressed="true" aria-label="Sound effects on" title="Sound effects"></button>
     </div>
   </header>
 
@@ -273,6 +287,7 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
     <button class="btn" id="export" type="button">Copy save</button>
     <input id="importBox" type="text" placeholder="Paste a save here" aria-label="Paste a save">
     <button class="btn" id="import" type="button">Load</button>
+    <button class="btn" id="mot" type="button" title="Full motion moves characters and shakes the scene. Gentle keeps flashes, numbers and bursts but nothing travels.">Motion: Full</button>
     <button class="btn warn" id="wipe" type="button">Erase progress</button>
     <span>Progress is saved in this browser.</span>
   </footer>
@@ -495,7 +510,7 @@ function buy(id) {
   S.gold -= c; S.bought[id] = (S.bought[id] || 0) + 1;
   addCard(id, S.discard);
   deckDirty = true; refreshMarket();
-  speak(d.who, CAST[d.who].line, true);
+  speak(d.who, CAST[d.who].line, true); play('buy');
 }
 function trim(id) {
   const c = trimCost();
@@ -507,18 +522,18 @@ function trim(id) {
   delete S.cards[u];
   S.draw = S.draw.filter((k) => k !== u); S.discard = S.discard.filter((k) => k !== u);
   S.gold -= c; S.trims++;
-  deckDirty = true; speak('odette', 'Lighter deck, sharper hand.', true);
+  deckDirty = true; speak('odette', 'Lighter deck, sharper hand.', true); play('tick');
 }
 function buyPerk(id) {
   const p = PERKS.find((q) => q.id === id); const l = S.legacy[id];
   if (l >= p.max) return; const c = p.cost(l);
   if (renownFree() < c) return;
-  S.spent += c; S.legacy[id]++; perksDirty = true; refreshMarket(); speak(p.who, CAST[p.who].line, true);
+  S.spent += c; S.legacy[id]++; perksDirty = true; refreshMarket(); speak(p.who, CAST[p.who].line, true); play('buy');
 }
 function retire() {
   const g = renownGain(); if (g < 1) return;
   S.renown += g; S.retires++;
-  newRun(); save(); say('Retired with ' + g + ' Renown. A fresh deck is waiting.'); speak('odette', 'A fresh start. The Guild remembers you.', true);
+  newRun(); save(); say('Retired with ' + g + ' Renown. A fresh deck is waiting.'); speak('odette', 'A fresh start. The Guild remembers you.', true); play('kill', true);
 }
 
 /* ---------- formatting ---------- */
@@ -555,11 +570,61 @@ function renderHand() {
   $('resWhy').textContent = fmt(t.base) + ' from ' + t.ids.length + ' cards' + (t.mult > 1.001 ? ' × ' + t.mult.toFixed(2) : '') + ' · ' + (t.fight.kill ? fd.name + ' defeated, +' + fmt(t.fight.kill.bounty) + ' bounty' : fd.name + ' has ' + fmt(Math.ceil(t.fight.hp1)) + ' HP left');
 }
 
-const reduceMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+/* ---------- motion + sound ---------- */
+let motion = 'full';
+try { const m = localStorage.getItem('deckmonger-motion'); motion = (m === 'gentle' || m === 'full') ? m : (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'gentle' : 'full'); } catch (e) { /* default */ }
+let soundOn = true;
+try { soundOn = localStorage.getItem('deckmonger-sound') !== 'off'; } catch (e) { /* default */ }
+let AC = null, master = null, noiseBuf = null;
+function unlockAudio() {
+  if (AC === false) return;
+  try {
+    if (!AC) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) { AC = false; return; }
+      AC = new C(); master = AC.createGain(); master.gain.value = 0.55; master.connect(AC.destination);
+      const len = Math.floor(AC.sampleRate * 0.5); noiseBuf = AC.createBuffer(1, len, AC.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (AC.state === 'suspended') AC.resume();
+  } catch (e) { AC = false; }
+}
+function tone(type, f0, f1, dur, vol, when) {
+  const t = AC.currentTime + (when || 0); const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.03);
+}
+function noise(kind, f0, f1, dur, vol, when) {
+  const t = AC.currentTime + (when || 0); const src = AC.createBufferSource(); src.buffer = noiseBuf;
+  const fl = AC.createBiquadFilter(); fl.type = kind; fl.frequency.setValueAtTime(f0, t); if (f1 !== f0) fl.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(fl); fl.connect(g); g.connect(master); src.start(t, Math.random() * 0.2); src.stop(t + dur + 0.03);
+}
+const SFX = {
+  swing: (p) => noise('bandpass', 900 * p, 2600 * p, 0.09, 0.06),
+  hit: (p, crit) => { tone('sine', 170 * p, 48, 0.14, 0.5); noise('bandpass', 1700 * p, 900, 0.06, 0.3); if (crit) { tone('triangle', 990, 520, 0.24, 0.22); tone('square', 1480, 740, 0.12, 0.05); } },
+  buff: () => { tone('sine', 660, 660, 0.12, 0.14); tone('sine', 990, 990, 0.16, 0.12, 0.07); },
+  foeSwing: () => noise('lowpass', 900, 140, 0.3, 0.28),
+  hurt: () => { tone('sawtooth', 150, 70, 0.18, 0.16); noise('bandpass', 700, 300, 0.1, 0.12); },
+  foeIn: (boss) => { if (boss) { tone('sawtooth', 98, 82, 0.7, 0.2); tone('sawtooth', 147, 123, 0.7, 0.1); } else noise('bandpass', 500, 1800, 0.25, 0.1); },
+  kill: (boss) => {
+    tone('sine', 320, 60, 0.4, 0.35); noise('lowpass', 1200, 200, 0.25, 0.2);
+    const n = boss ? 14 : 8; for (let i = 0; i < n; i++) tone('triangle', 1200 + Math.random() * 1400, 1100 + Math.random() * 900, 0.12, 0.11, 0.05 + i * 0.055);
+    if (boss) [523, 659, 784, 1046].forEach((f, i) => tone('sawtooth', f, f, 0.3, 0.09, 0.15 + i * 0.11));
+  },
+  buy: () => { tone('triangle', 1568, 1568, 0.09, 0.15); tone('triangle', 2093, 2093, 0.14, 0.13, 0.07); },
+  tick: () => tone('sine', 520, 430, 0.05, 0.07)
+};
+function play(name, a, b) { if (!soundOn || !AC || AC.state !== 'running') return; try { SFX[name](a, b); } catch (e) { /* audio is optional */ } }
+const PITCH = { Coin: 1, Draw: 1.3, Grow: 0.8, Boost: 1.15, Luck: 1.5 };
+const SUITC = { Coin: '#e8b84f', Draw: '#3fc0b3', Grow: '#ec7556', Boost: '#a98ae0', Luck: '#6fa0ea' };
+
+/* ---------- battle scene ---------- */
 const anim = (el, kf, opt) => { if (el && el.animate) return el.animate(kf, opt); return null; };
 let fightTok = 0; let fightTimers = [];
 function later(fn, ms) { const tok = fightTok; fightTimers.push(setTimeout(() => { if (tok === fightTok) fn(); }, ms)); }
-function foeHTML(f, hpNow) {
+function foeHTML(f) {
   const d = foeDef(f);
   return '<div class="pt">' + portrait(d.p) + '</div><div class="nm">' + d.name + '<small>' + d.role + '</small></div><div class="hpbar"><i></i></div><div class="hptxt"></div>';
 }
@@ -572,20 +637,48 @@ function makeFoe(f, hp) {
   const el = document.createElement('div'); el.className = 'foe' + (f.boss ? ' boss' : '');
   el.innerHTML = foeHTML(f); setHp(el, hp, f.max); return el;
 }
+function addFx(arena, el, ms) { arena.appendChild(el); setTimeout(() => el.remove(), ms); return el; }
 function popup(arena, x, y, text, cls) {
   const e = document.createElement('div'); e.className = 'float' + (cls ? ' ' + cls : ''); e.textContent = text;
-  e.style.left = x + 'px'; e.style.top = y + 'px'; arena.appendChild(e);
-  anim(e, [{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,-30px)', opacity: 1, offset: 0.6 }, { transform: 'translate(-50%,-40px)', opacity: 0 }], { duration: 800, easing: 'ease-out', fill: 'forwards' });
-  setTimeout(() => e.remove(), 900);
+  e.style.left = x + 'px'; e.style.top = y + 'px';
+  anim(e, [{ transform: 'translate(-50%,0) scale(.7)', opacity: 0 }, { transform: 'translate(-50%,-8px) scale(1.15)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%,-30px) scale(1)', opacity: 1, offset: 0.65 }, { transform: 'translate(-50%,-44px) scale(1)', opacity: 0 }], { duration: cls === 'crit' ? 1100 : 850, easing: 'ease-out', fill: 'forwards' });
+  addFx(arena, e, cls === 'crit' ? 1150 : 900);
 }
+function burst(arena, x, y, color, big) {
+  const e = document.createElement('div'); e.className = 'burst'; const sz = big ? 78 : 50;
+  e.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + sz + 'px;height:' + sz + 'px;margin:' + (-sz / 2) + 'px 0 0 ' + (-sz / 2) + 'px;color:' + color;
+  e.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 L24.5 13 L38 9 L28.5 20 L40 28 L25.5 27 L22 40 L17.5 27.5 L2 31 L12 20.5 L0 11 L15 14Z" fill="currentColor"/><circle cx="20" cy="20" r="6" fill="#fff"/></svg>';
+  anim(e, [{ transform: 'scale(.3) rotate(0deg)', opacity: 1 }, { transform: 'scale(1.2) rotate(35deg)', opacity: 1, offset: 0.4 }, { transform: 'scale(1.5) rotate(60deg)', opacity: 0 }], { duration: big ? 420 : 300, easing: 'ease-out', fill: 'forwards' });
+  addFx(arena, e, 450);
+}
+function slash(arena, x, y) {
+  const e = document.createElement('div'); e.className = 'slash'; const a = -35 + (Math.random() * 40 - 20);
+  e.style.left = (x - 40) + 'px'; e.style.top = (y - 2) + 'px';
+  anim(e, [{ transform: 'rotate(' + a + 'deg) scaleX(0)', opacity: 1 }, { transform: 'rotate(' + a + 'deg) scaleX(1)', opacity: 1, offset: 0.4 }, { transform: 'rotate(' + a + 'deg) scaleX(1)', opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
+  addFx(arena, e, 300);
+}
+function shakeArena(arena, px, ms) {
+  if (motion !== 'full') return;
+  anim(arena, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + px + 'px,' + (-px / 2) + 'px)' }, { transform: 'translate(' + (-px) + 'px,' + (px / 2) + 'px)' }, { transform: 'translate(' + (px / 2) + 'px,0)' }, { transform: 'translate(0,0)' }], { duration: ms });
+}
+function banner(arena, text, cls) {
+  const e = document.createElement('div'); e.className = 'banner ' + (cls || ''); e.textContent = text;
+  anim(e, [{ transform: 'translate(-50%,-50%) scale(1.8)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.7 }, { transform: 'translate(-50%,-60%) scale(1)', opacity: 0 }], { duration: 1200, easing: 'ease-out', fill: 'forwards' });
+  addFx(arena, e, 1250);
+}
+function flashScreen(arena, color) {
+  const e = document.createElement('div'); e.className = 'flash'; e.style.background = color || '#fff';
+  anim(e, [{ opacity: 0.5 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }); addFx(arena, e, 260);
+}
+
 function renderArena(t) {
   fightTok++; fightTimers.forEach(clearTimeout); fightTimers = [];
   const arena = $('arena'); arena.textContent = '';
   const party = document.createElement('div'); party.className = 'party'; arena.appendChild(party);
-  const fighters = [];
+  const fighters = []; const tags = [];
   if (t) {
-    t.ids.forEach((id, i) => {
-      const d = DEF[id]; const f = document.createElement('div');
+    t.ids.forEach((id) => {
+      const d = DEF[id]; const f = document.createElement('div'); tags.push(d.tag);
       f.className = 'fighter t-' + d.tag; f.innerHTML = '<div class="pt">' + portrait(CAST[d.who].p) + '</div>';
       party.appendChild(f); fighters.push(f);
     });
@@ -598,60 +691,91 @@ function renderArena(t) {
   else if (S.foe) foeEl = makeFoe(S.foe, S.foe.hp);
   else { foeEl = document.createElement('div'); foeEl.className = 'foe'; foeEl.innerHTML = '<div class="pt">' + SIL + '</div><div class="nm">A foe approaches<small>Wait for the first turn</small></div>'; }
   arena.appendChild(foeEl);
+  const isBoss = fi ? fi.boss : !!(S.foe && S.foe.boss);
+  arena.className = 'arena' + (isBoss ? ' bossfight' : '');
   if (!fi) return;
-  const rm = reduceMotion();
-  if (rm) { setHp(foeEl, fi.hp1, fi.max); if (fi.kill) { arena.replaceChild(makeFoe(fi.next, fi.next.max), foeEl); } return; }
+
+  const full = motion === 'full';
   const n = fi.dmg.length; const step = Math.min(150, 1300 / Math.max(n, 1));
+  const hits = fi.dmg.filter((d) => d > 0); const avg = hits.length ? hits.reduce((a, b) => a + b, 0) / hits.length : 0;
   let hp = fi.hp0;
   const ar = () => arena.getBoundingClientRect();
   const portraitEl = () => foeEl.querySelector('.pt');
   fi.dmg.forEach((dmg, i) => {
-    const fe = fighters[i]; const t0 = 90 + i * step;
+    const fe = fighters[i]; const t0 = 90 + i * step; const tag = tags[i]; const pitch = PITCH[tag] || 1;
     if (dmg > 0) {
       later(() => {
-        const a = fe.getBoundingClientRect(), b = portraitEl().getBoundingClientRect();
-        const dx = Math.max(0, b.left - a.right + 6); const dy = (b.top + b.height * 0.6) - (a.top + a.height / 2);
-        anim(fe, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + Math.max(-60, Math.min(60, dy)) + 'px) scale(1.15)', offset: 0.5 }, { transform: 'translate(0,0)' }], { duration: 340, easing: 'ease-out' });
+        play('swing', pitch);
+        if (full) {
+          const a = fe.getBoundingClientRect(), b = portraitEl().getBoundingClientRect();
+          const dx = Math.max(0, b.left - a.right + 6); const dy = (b.top + b.height * 0.6) - (a.top + a.height / 2);
+          anim(fe, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + Math.max(-60, Math.min(60, dy)) + 'px) scale(1.18)', offset: 0.5 }, { transform: 'translate(0,0)' }], { duration: 340, easing: 'ease-out' });
+        } else {
+          anim(fe, [{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 300 });
+        }
+        anim(fe.firstChild, [{ boxShadow: '0 0 0 2px ' + SUITC[tag] + ', 0 0 0 rgba(255,255,255,0)' }, { boxShadow: '0 0 0 3px #fff, 0 0 18px ' + SUITC[tag] }, { boxShadow: '0 0 0 2px ' + SUITC[tag] + ', 0 0 0 rgba(255,255,255,0)' }], { duration: 340 });
       }, t0);
       later(() => {
         hp -= dmg; setHp(foeEl, hp, fi.max);
+        const crit = hits.length > 1 && dmg >= avg * 2.2;
         const b = portraitEl().getBoundingClientRect(), r = ar();
-        const x = b.left - r.left - 8 + (Math.random() * 24 - 12), y = b.top - r.top + 6 + Math.random() * 30;
-        const sp = document.createElement('div'); sp.className = 'spark'; sp.style.left = (b.left - r.left + b.width * (0.3 + Math.random() * 0.4)) + 'px'; sp.style.top = (b.top - r.top + b.height * (0.3 + Math.random() * 0.4)) + 'px'; arena.appendChild(sp);
-        anim(sp, [{ transform: 'scale(.4)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 260, fill: 'forwards' }); setTimeout(() => sp.remove(), 300);
-        popup(arena, x, y, '-' + fmt(dmg));
-        anim(portraitEl(), [{ transform: 'translateX(0)', filter: 'brightness(1.7)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 170 });
+        const cx = b.left - r.left + b.width * (0.35 + Math.random() * 0.3), cy = b.top - r.top + b.height * (0.3 + Math.random() * 0.4);
+        burst(arena, cx, cy, SUITC[tag], crit); slash(arena, cx, cy);
+        popup(arena, b.left - r.left - 6 - (i % 3) * 30, b.top - r.top + 6 + (i % 3) * 16, (crit ? 'CRIT -' : '-') + fmt(dmg), crit ? 'crit' : '');
+        anim(portraitEl(), full ? [{ transform: 'translateX(0)', filter: 'brightness(2.4) saturate(.4)' }, { transform: 'translateX(7px)', filter: 'brightness(1.6)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }] : [{ filter: 'brightness(2.4) saturate(.4)' }, { filter: 'brightness(1)' }], { duration: 220 });
+        shakeArena(arena, crit ? 6 : 2.5, crit ? 280 : 150);
+        play('hit', pitch, crit);
       }, t0 + 170);
     } else {
-      later(() => { fe.classList.add('buff'); anim(fe, [{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }], { duration: 320 }); }, t0);
+      later(() => {
+        fe.classList.add('buff'); play('buff');
+        anim(fe, [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(' + (full ? -12 : 0) + 'px) scale(1.2)' }, { transform: 'translateY(0) scale(1)' }], { duration: 360 });
+      }, t0);
     }
   });
   const end = 90 + n * step + 380;
   if (fi.kill) {
     later(() => {
       const b = portraitEl().getBoundingClientRect(), r = ar();
-      anim(portraitEl(), [{ transform: 'none', opacity: 1 }, { transform: 'rotate(16deg) translateY(34px)', opacity: 0 }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
-      for (let c = 0; c < 12; c++) {
+      play('kill', fi.boss);
+      anim(portraitEl(), full ? [{ transform: 'none', opacity: 1 }, { transform: 'rotate(16deg) translateY(34px)', opacity: 0 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
+      for (let c = 0; c < (fi.boss ? 22 : 12); c++) {
         const co = document.createElement('div'); co.className = 'coin';
-        co.style.left = (b.left - r.left + b.width / 2) + 'px'; co.style.top = (b.top - r.top + b.height / 2) + 'px'; arena.appendChild(co);
-        anim(co, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + ((Math.random() - 0.5) * 150) + 'px,' + (-30 - Math.random() * 60) + 'px)', opacity: 1, offset: 0.55 }, { transform: 'translate(' + ((Math.random() - 0.5) * 190) + 'px,50px)', opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' });
-        setTimeout(() => co.remove(), 950);
+        co.style.left = (b.left - r.left + b.width / 2) + 'px'; co.style.top = (b.top - r.top + b.height / 2) + 'px';
+        anim(co, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + ((Math.random() - 0.5) * 170) + 'px,' + (-30 - Math.random() * 70) + 'px)', opacity: 1, offset: 0.55 }, { transform: 'translate(' + ((Math.random() - 0.5) * 210) + 'px,60px)', opacity: 0 }], { duration: 950, easing: 'ease-out', fill: 'forwards' });
+        addFx(arena, co, 1000);
       }
-      popup(arena, b.left - r.left + b.width / 2 - 20, b.top - r.top + 24, '+' + fmt(fi.kill.bounty) + ' bounty', 'bounty');
+      flashScreen(arena, fi.boss ? '#ffe9a8' : '#fff');
+      shakeArena(arena, fi.boss ? 9 : 6, 360);
+      banner(arena, fi.boss ? 'BOSS DOWN!' : 'DEFEATED!', fi.boss ? 'boss' : '');
+      popup(arena, b.left - r.left + b.width / 2 - 20, b.top - r.top + 40, '+' + fmt(fi.kill.bounty) + ' bounty', 'bounty');
     }, end);
     later(() => {
       const nf = makeFoe(fi.next, fi.next.max);
       arena.replaceChild(nf, foeEl); foeEl = nf;
-      anim(nf, [{ transform: 'translateX(50px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'ease-out' });
-    }, end + 650);
+      arena.className = 'arena' + (fi.next.boss ? ' bossfight' : '');
+      anim(nf, full ? [{ transform: 'translateX(60px)', opacity: 0 }, { transform: 'none', opacity: 1 }] : [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+      play('foeIn', fi.next.boss);
+      if (fi.next.boss) { banner(arena, 'BOSS!', 'boss'); flashScreen(arena, '#ff6b4a'); }
+    }, end + 700);
   } else {
     later(() => {
-      const pt = portraitEl(); const live = fighters[Math.floor(Math.random() * fighters.length)];
+      const live = fighters[Math.floor(Math.random() * fighters.length)];
       if (!live) return;
-      const a = live.getBoundingClientRect(), b = pt.getBoundingClientRect();
-      const dx = Math.min(0, a.right - b.left - 4);
-      anim(foeEl, [{ transform: 'translateX(0)' }, { transform: 'translateX(' + dx + 'px)', offset: 0.45 }, { transform: 'translateX(0)' }], { duration: 420, easing: 'ease-out' });
-      setTimeout(() => { live.classList.add('hurt'); anim(live, [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 240 }); setTimeout(() => live.classList.remove('hurt'), 260); }, 180);
+      play('foeSwing');
+      if (full) {
+        const a = live.getBoundingClientRect(), b = portraitEl().getBoundingClientRect();
+        const dx = Math.min(0, a.right - b.left - 4);
+        anim(foeEl, [{ transform: 'translateX(0)' }, { transform: 'translateX(' + dx + 'px)', offset: 0.45 }, { transform: 'translateX(0)' }], { duration: 420, easing: 'ease-out' });
+      }
+      setTimeout(() => {
+        if (!live.isConnected) return;
+        play('hurt'); live.classList.add('hurt');
+        const r = ar(), a = live.getBoundingClientRect();
+        burst(arena, a.left - r.left + a.width / 2, a.top - r.top + a.height / 2, '#ff6b4a', false);
+        anim(live, full ? [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }] : [{ opacity: 1 }, { opacity: .5 }, { opacity: 1 }], { duration: 260 });
+        setTimeout(() => live.classList.remove('hurt'), 280);
+      }, full ? 190 : 60);
     }, end);
   }
 }
@@ -824,7 +948,7 @@ function frame(now) {
 }
 
 /* ---------- wiring ---------- */
-function hustle() { S.t += 0.4; }
+function hustle() { S.t += 0.4; play('tick'); }
 $('hustle').addEventListener('click', hustle);
 document.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && !/^(INPUT|TEXTAREA|BUTTON)$/.test(document.activeElement.tagName)) { e.preventDefault(); hustle(); }
@@ -858,6 +982,14 @@ $('wipe').addEventListener('click', () => {
   wipeArmed = 0; $('wipe').textContent = 'Erase progress';
   S = blank(); newRun(); marketBuilt = false; save(); say('Progress erased.');
 });
+const SND_ON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const SND_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function drawSnd() { const b = $('snd'); b.innerHTML = soundOn ? SND_ON : SND_OFF; b.setAttribute('aria-pressed', String(soundOn)); b.setAttribute('aria-label', soundOn ? 'Sound effects on' : 'Sound effects off'); b.title = soundOn ? 'Sound effects on (click anywhere once to start audio)' : 'Sound effects off'; }
+function drawMot() { $('mot').textContent = 'Motion: ' + (motion === 'full' ? 'Full' : 'Gentle'); }
+['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, unlockAudio, { passive: true }));
+$('snd').addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('deckmonger-sound', soundOn ? 'on' : 'off'); } catch (e) { /* ignore */ } unlockAudio(); drawSnd(); if (soundOn) setTimeout(() => play('buy'), 120); });
+$('mot').addEventListener('click', () => { motion = motion === 'full' ? 'gentle' : 'full'; try { localStorage.setItem('deckmonger-motion', motion); } catch (e) { /* ignore */ } drawMot(); });
+drawSnd(); drawMot();
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.addEventListener('pagehide', save);
 
@@ -875,7 +1007,7 @@ window.addEventListener('pagehide', save);
   }
   speak('odette', away0 > 30 ? 'Welcome back to the market.' : 'Welcome to the market! Your deck plays itself every turn, and the gold it makes also hurts whoever turns up to rob us. Spend it on more cards.', true);
   refreshMarket();
-  window.deckmonger = { get S() { return S; }, playTurn, buy, trim, advance, offline, retire, DEFS, costOf, renownGain, newRun, blank, setS: (s) => { S = s; } };
+  window.deckmonger = { play, unlockAudio, getAC: () => AC, setMotion: (m) => { motion = m; }, renderArena, get S() { return S; }, playTurn, buy, trim, advance, offline, retire, DEFS, costOf, renownGain, newRun, blank, setS: (s) => { S = s; } };
   last = performance.now();
   requestAnimationFrame(frame);
 })();
