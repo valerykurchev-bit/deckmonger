@@ -71,6 +71,80 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .bubble.pop { animation: pop .28s ease-out; }
 @keyframes pop { from { transform: translateY(5px); opacity: .35; } to { transform: none; opacity: 1; } }
 
+/* boss fight UI */
+.table.bossmode { border-color: var(--brass); box-shadow: inset 0 0 0 5px #0f241d, inset 0 0 0 6px var(--brass), 0 0 30px #ff5a3a30; }
+.table.bossmode .bar i { background: linear-gradient(90deg, #b4452c, #ffb04a); }
+.bosstag { display: inline-flex; align-items: center; gap: 6px; color: #ff9c7a; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+.bosstag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ff4a2a; box-shadow: 0 0 8px #ff4a2a; animation: dot 1.1s ease-in-out infinite; }
+@keyframes dot { 50% { opacity: .35; } }
+.arena.bossfight { padding-top: 64px; background: linear-gradient(180deg, #3a1612 0%, #251210 62%, #150b0a 62%, #150b0a 100%); }
+.arena.bossfight.p2 { background: linear-gradient(180deg, #4a1810 0%, #2e1210 62%, #180a08 62%, #180a08 100%); }
+.arena.bossfight.p3 { background: linear-gradient(180deg, #5c1a0e 0%, #35120e 62%, #1c0907 62%, #1c0907 100%); }
+.arena.bossfight::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; box-shadow: inset 0 0 70px #ff3a1a44; animation: bossPulse 2.6s ease-in-out infinite; }
+.arena.bossfight.p3::after { animation-duration: 1.1s; }
+@keyframes bossPulse { 50% { opacity: .35; } }
+.arena.calm::after, .arena.calm .foe.boss .pt { animation: none !important; }
+.bossbar { position: absolute; left: 12px; right: 12px; top: 8px; z-index: 4; display: grid; gap: 3px; }
+.bb-top { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.bb-name { font: 800 15px/1.1 var(--font-display); color: #ffe29a; letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 1px 6px #000a; }
+.bb-title { color: #e6c9b0; font: italic 500 12px var(--font-display); }
+.bb-phase { margin-left: auto; font: 700 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #ff9c7a; }
+.bb-track { position: relative; height: 15px; background: #120807; border: 2px solid var(--brass); border-radius: 8px; overflow: hidden; box-shadow: 0 0 12px #ff5a3a33; }
+.bb-fill, .bb-chip { position: absolute; left: 0; top: 0; bottom: 0; display: block; width: 100%; }
+.bb-fill { background: linear-gradient(180deg, #ff8a5a, #b02a1a); transition: width .18s ease-out; }
+.bb-chip { background: #ffe29a; transition: width .7s .35s ease-out; }
+.tk { position: absolute; top: 0; bottom: 0; width: 2px; background: #000b; z-index: 2; }
+.bb-hp { font: 500 11px var(--font-mono); color: var(--text-dim); justify-self: end; }
+.foe.boss .hpbar, .foe.boss .hptxt { display: none; }
+.arena.p2 .foe.boss .pt { animation: aura 1.4s ease-in-out infinite; }
+.arena.p3 .foe.boss .pt { animation: aura .8s ease-in-out infinite; }
+@keyframes aura { 0%, 100% { box-shadow: 0 0 0 3px #ff6b4a, 0 0 18px #ff3a1a77, 0 6px 10px #0009; filter: none; } 50% { box-shadow: 0 0 0 3px #ff8a5a, 0 0 38px #ff3a1acc, 0 6px 10px #0009; filter: brightness(1.12) saturate(1.25); } }
+.ptl { position: absolute; z-index: 7; pointer-events: none; border-radius: 50%; margin: -6px 0 0 -6px; }
+.ptl.ball { background: radial-gradient(circle at 35% 35%, #8a8a8a, #101010); box-shadow: 0 0 10px #ff9a4a; }
+.ptl.paper { border-radius: 2px; background: #f3ecd8; box-shadow: 0 0 4px #0008; }
+.ptl.spore { margin: -24px 0 0 -24px; background: radial-gradient(circle, rgba(154, 255, 122, .55), rgba(58, 138, 58, .25) 60%, transparent 72%); }
+.ring { position: absolute; z-index: 6; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 5px solid #ffd24a; box-shadow: 0 0 18px #ffd24a; pointer-events: none; }
+.flame { position: absolute; z-index: 6; height: 72px; margin-top: -36px; transform-origin: right center; pointer-events: none; background: linear-gradient(270deg, #ffe08a, #ff7a1a 35%, rgba(255, 58, 26, .55) 70%, transparent); clip-path: polygon(100% 38%, 0 0, 0 100%, 100% 62%); filter: blur(.5px); }
+.atkname { position: absolute; z-index: 8; left: 14px; top: 66px; pointer-events: none; font: 800 clamp(18px, 3.4vw, 26px)/1 var(--font-display); letter-spacing: .05em; text-transform: uppercase; color: #ff9c7a; text-shadow: 0 2px 0 #5a1a0a, 0 0 16px #ff4a2a, 0 3px 10px #000; }
+.loot { position: absolute; left: 50%; bottom: 26px; z-index: 9; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 22px; border-radius: 12px; background: rgba(20, 14, 6, .92); border: 2px solid var(--brass); box-shadow: 0 0 24px #dfaa4766; }
+.loot b { font: 800 14px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #ffe29a; }
+.loot span { font: 600 18px var(--font-mono); color: var(--good); }
+@media (max-width: 520px) { .bb-title { display: none; } .arena.bossfight { padding-top: 58px; } .atkname { top: 60px; } }
+
+/* boss cutscene */
+.cut { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; cursor: pointer; background: radial-gradient(ellipse at center, rgba(48, 8, 8, .94), rgba(0, 0, 0, .98) 72%); opacity: 0; animation: cutIn .35s ease-out forwards; }
+.cut[hidden] { display: none; }
+.cut.out { animation: cutOut .34s ease-in forwards; }
+.cut-rays { position: absolute; left: 50%; top: 46%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax; background: repeating-conic-gradient(from 0deg, rgba(255, 90, 50, .2) 0 6deg, transparent 6deg 18deg); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 52%); mask-image: radial-gradient(circle, #000 0, transparent 52%); animation: spin 16s linear infinite; }
+.cut .lb { position: absolute; left: 0; right: 0; height: 11vh; background: #000; z-index: 3; }
+.cut .lb.top { top: 0; transform: translateY(-100%); animation: barIn .5s .1s ease-out forwards; }
+.cut .lb.bot { bottom: 0; transform: translateY(100%); animation: barIn .5s .1s ease-out forwards; }
+.cut-stack { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1.6vh, 14px); padding: 12vh 16px; max-height: 100%; width: min(760px, 100%); text-align: center; }
+.cut .warn { font: 800 clamp(16px, 3.6vw, 26px)/1 var(--font-display); letter-spacing: .42em; padding-left: .42em; color: #ff5a3a; text-shadow: 0 0 14px #ff3a1a; opacity: 0; animation: blink 1.3s .3s both; }
+.cut-boss { opacity: 0; animation: slam .55s .85s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+.cut-pt { width: min(38vmin, 270px); height: min(38vmin, 270px); border-radius: 22px; overflow: hidden; border: 4px solid var(--brass); background: #d9b4a8; box-shadow: 0 0 44px #ff5a3a99, 0 0 0 8px #0008; }
+.cut-pt svg { display: block; width: 100%; height: 100%; }
+.cut-title { opacity: 0; animation: rise .5s 1.55s ease-out forwards; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cut-title h2 { margin: 0; font: 800 clamp(26px, 6.5vw, 54px)/1.05 var(--font-display); color: #ffe29a; text-shadow: 0 3px 0 #7a4a0a, 0 0 26px #dfaa47; text-wrap: balance; }
+.cut-title p { margin: 0; color: #f0cdb8; font: italic 500 clamp(14px, 2.4vw, 18px) var(--font-display); letter-spacing: .04em; }
+.cut-say { min-height: 3.2em; width: min(620px, 100%); opacity: 0; animation: rise .4s 2.2s ease-out forwards; background: var(--ivory); color: var(--ivory-ink); border-radius: 12px; padding: 10px 14px; font: 500 clamp(14px, 2.2vw, 16px)/1.4 var(--font-body); box-shadow: 0 4px 14px #000a; text-align: left; }
+.cut-skip { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(13vh + env(safe-area-inset-bottom, 0px)); z-index: 5; }
+.cut.gentle .lb { animation: none; transform: none; }
+.cut.gentle .cut-rays { animation: none; }
+.cut.gentle .warn { animation: fadeIn .6s .2s both; }
+.cut.gentle .cut-boss { animation: fadeIn .7s .5s both; }
+.cut.gentle .cut-title { animation: fadeIn .6s .9s both; }
+.cut.gentle .cut-say { animation: fadeIn .5s 1.3s both; }
+@keyframes cutIn { to { opacity: 1; } }
+@keyframes cutOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes barIn { to { transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blink { 0% { opacity: 0; } 6%, 22% { opacity: 1; } 30% { opacity: 0; } 42%, 58% { opacity: 1; } 66% { opacity: 0; } 78%, 100% { opacity: 1; } }
+@keyframes slam { from { transform: translateX(16vw) scale(2.3) rotate(6deg); opacity: 0; filter: blur(8px); } 60% { opacity: 1; filter: none; } to { transform: none; opacity: 1; filter: none; } }
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@media (max-height: 560px) { .cut-pt { width: 28vmin; height: 28vmin; } .cut-say { min-height: 0; } }
+
 /* sound button + effects */
 .iconbtn { align-self: center; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--felt-line); background: #17352a; color: var(--text); display: grid; place-items: center; padding: 0; }
 .iconbtn[aria-pressed="false"] { color: var(--text-dim); background: #10261d; }
@@ -247,6 +321,7 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
         <span>Discard <b id="discN">0</b></span>
         <span>Gold bonus <b id="bonus">×1.0</b></span>
         <span>Foes beaten <b id="kills">0</b></span>
+        <span class="bosstag" id="bossTag" hidden>Boss fight</span>
       </div>
       <button class="hustle" id="hustle" type="button" aria-label="Hustle: speed up the current turn">Hustle<small>space</small></button>
       <div class="bar" role="progressbar" aria-label="Turn progress" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
@@ -299,6 +374,18 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
     <button class="btn warn" id="wipe" type="button">Erase progress</button>
     <span>Progress is saved in this browser.</span>
   </footer>
+</div>
+
+<div class="cut" id="cut" hidden role="dialog" aria-label="Boss incoming">
+  <div class="cut-rays"></div>
+  <div class="lb top"></div><div class="lb bot"></div>
+  <div class="cut-stack">
+    <div class="warn" id="cutRole">Boss incoming</div>
+    <div class="cut-boss"><div class="cut-pt" id="cutPt"></div></div>
+    <div class="cut-title"><h2 id="cutName"></h2><p id="cutTitle"></p><div class="traits" id="cutChips"></div></div>
+    <div class="cut-say"><span id="cutText"></span></div>
+  </div>
+  <button class="btn cut-skip" id="cutSkip" type="button">Skip</button>
 </div>
 
 <script>
@@ -438,11 +525,11 @@ const FOES = [
   { name: 'Cave Bat', role: 'Screecher', weak: 'Boost', tough: 'Grow', p: { mon: 'bat', bg: '#c9b9d9' } }
 ];
 const BOSSES = [
-  { name: 'Captain Blackpurse', role: 'Boss', weak: 'Boost', tough: 'Luck', p: { s: 3, h: '#1a1a1a', o: '#5a1a1a', hat: 'tricorn', hc: '#121218', x: ['longbeard', 'patch'], m: 'grin', b: 'angry', bg: '#d99a8a' } },
-  { name: 'The Collector General', role: 'Boss', weak: 'Luck', tough: 'Coin', p: { s: 0, h: '#8a8a8a', o: '#3a1a22', hat: 'top', hc: '#120a0e', x: ['monocle', 'sideburns'], m: 'frown', b: 'angry', bg: '#d99a8a' } },
-  { name: 'Mother Rot', role: 'Boss', weak: 'Grow', tough: 'Draw', p: { s: 0, h: '#c9c9b0', o: '#2a3a2a', hat: 'wizard', hc: '#1f2f1f', x: ['longbeard'], m: 'frown', b: 'angry', bg: '#d99a8a' } },
-  { name: 'Gilded Golem', role: 'Boss', weak: 'Draw', tough: 'Coin', p: { mon: 'golem', bg: '#d9c48a' } },
-  { name: 'Hoard Wyrm', role: 'Boss', weak: 'Boost', tough: 'Grow', p: { mon: 'dragon', bg: '#d9a08a' } }
+  { name: 'Captain Blackpurse', role: 'Boss', title: 'Terror of the Tideway', atk: 'Cannon Volley', fx: 'cannon', taunt: 'Every coin on this table has my name on it. Hand them over, or walk the plank!', weak: 'Boost', tough: 'Luck', p: { s: 3, h: '#1a1a1a', o: '#5a1a1a', hat: 'tricorn', hc: '#121218', x: ['longbeard', 'patch'], m: 'grin', b: 'angry', bg: '#d99a8a' } },
+  { name: 'The Collector General', role: 'Boss', title: 'Auditor of Ruin', atk: 'Audit!', fx: 'audit', taunt: 'Your accounts are in arrears. I have come to collect. In full.', weak: 'Luck', tough: 'Coin', p: { s: 0, h: '#8a8a8a', o: '#3a1a22', hat: 'top', hc: '#120a0e', x: ['monocle', 'sideburns'], m: 'frown', b: 'angry', bg: '#d99a8a' } },
+  { name: 'Mother Rot', role: 'Boss', title: 'Queen of the Cellars', atk: 'Spore Cloud', fx: 'spore', taunt: 'Everything in your market spoils in the end. I merely hurry it along.', weak: 'Grow', tough: 'Draw', p: { s: 0, h: '#c9c9b0', o: '#2a3a2a', hat: 'wizard', hc: '#1f2f1f', x: ['longbeard'], m: 'frown', b: 'angry', bg: '#d99a8a' } },
+  { name: 'Gilded Golem', role: 'Boss', title: 'Guardian of the Vault', atk: 'Gold Slam', fx: 'slam', taunt: 'GOLD. MINE. ALL GOLD. MINE.', weak: 'Draw', tough: 'Coin', p: { mon: 'golem', bg: '#d9c48a' } },
+  { name: 'Hoard Wyrm', role: 'Boss', title: 'Sleeper Beneath the Market', atk: 'Fire Breath', fx: 'fire', taunt: 'I have slept on a mountain of coin for a thousand years. Yours will do nicely.', weak: 'Boost', tough: 'Grow', p: { mon: 'dragon', bg: '#d9a08a' } }
 ];
 
 const PERKS = [
@@ -635,7 +722,7 @@ let motion = 'full';
 try { const m = localStorage.getItem('deckmonger-motion'); motion = (m === 'gentle' || m === 'full') ? m : (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'gentle' : 'full'); } catch (e) { /* default */ }
 let soundOn = true;
 try { soundOn = localStorage.getItem('deckmonger-sound') !== 'off'; } catch (e) { /* default */ }
-let AC = null, master = null, noiseBuf = null;
+let AC = null, master = null, noiseBuf = null, outNode = null;
 function unlockAudio() {
   if (AC === false) return;
   try {
@@ -653,13 +740,13 @@ function tone(type, f0, f1, dur, vol, when) {
   const t = AC.currentTime + (when || 0); const o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.03);
+  o.connect(g); g.connect(outNode || master); o.start(t); o.stop(t + dur + 0.03);
 }
 function noise(kind, f0, f1, dur, vol, when) {
   const t = AC.currentTime + (when || 0); const src = AC.createBufferSource(); src.buffer = noiseBuf;
   const fl = AC.createBiquadFilter(); fl.type = kind; fl.frequency.setValueAtTime(f0, t); if (f1 !== f0) fl.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
   const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(fl); fl.connect(g); g.connect(master); src.start(t, Math.random() * 0.2); src.stop(t + dur + 0.03);
+  src.connect(fl); fl.connect(g); g.connect(outNode || master); src.start(t, Math.random() * 0.2); src.stop(t + dur + 0.03);
 }
 const SFX = {
   swing: (p) => noise('bandpass', 900 * p, 2600 * p, 0.09, 0.06),
@@ -675,11 +762,62 @@ const SFX = {
   },
   buy: () => { tone('triangle', 1568, 1568, 0.09, 0.15); tone('triangle', 2093, 2093, 0.14, 0.13, 0.07); },
   clank: () => { tone('square', 320, 210, 0.07, 0.09); noise('highpass', 3000, 2500, 0.05, 0.12); tone('sine', 120, 70, 0.1, 0.25); },
+  type: () => tone('square', 880, 880, 0.02, 0.025),
+  roar: () => { tone('sawtooth', 90, 38, 0.8, 0.3); tone('sawtooth', 135, 57, 0.8, 0.14); noise('lowpass', 1400, 120, 0.7, 0.3); tone('sine', 60, 25, 0.7, 0.6, 0.05); },
+  bossAtk: (k) => {
+    if (k === 'cannon') { for (let i = 0; i < 5; i++) { tone('sine', 100, 34, 0.3, 0.5, 0.05 + i * 0.11); noise('lowpass', 1100, 100, 0.25, 0.3, 0.05 + i * 0.11); } }
+    else if (k === 'audit') { for (let i = 0; i < 6; i++) noise('highpass', 2500, 4200, 0.16, 0.12, i * 0.07); tone('square', 150, 90, 0.16, 0.2, 0.55); }
+    else if (k === 'spore') { noise('bandpass', 700, 260, 0.8, 0.16); tone('sine', 180, 120, 0.7, 0.08); }
+    else if (k === 'slam') { tone('sine', 70, 24, 0.7, 0.85); noise('lowpass', 700, 60, 0.55, 0.5); for (let i = 0; i < 6; i++) tone('triangle', 1400 + Math.random() * 900, 1200, 0.08, 0.06, 0.2 + i * 0.05); }
+    else { noise('bandpass', 1300, 450, 0.8, 0.26); tone('sawtooth', 130, 62, 0.8, 0.13); }
+  },
+  bossSting: () => {
+    tone('sawtooth', 55, 48, 2.8, 0.16, 0); tone('sawtooth', 82.4, 73, 2.8, 0.08, 0);
+    for (let i = 0; i < 6; i++) tone('square', i % 2 ? 330 : 440, i % 2 ? 330 : 440, 0.14, 0.045, 0.35 + i * 0.15);
+    tone('sine', 110, 30, 0.8, 0.7, 0.85); noise('lowpass', 900, 80, 0.55, 0.5, 0.85); tone('sawtooth', 73, 60, 0.9, 0.18, 0.85);
+    [196, 247, 294].forEach((f) => tone('sawtooth', f, f * 0.98, 0.8, 0.09, 1.6)); tone('square', 98, 96, 0.8, 0.07, 1.6);
+  },
   tick: () => tone('sine', 520, 430, 0.05, 0.07)
 };
 function play(name, a, b) { if (!soundOn || !AC || AC.state !== 'running') return; try { SFX[name](a, b); } catch (e) { /* audio is optional */ } }
 const PITCH = { Coin: 1, Draw: 1.3, Grow: 0.8, Boost: 1.15, Luck: 1.5 };
 const SUITC = { Coin: '#e8b84f', Draw: '#3fc0b3', Grow: '#ec7556', Boost: '#a98ae0', Luck: '#6fa0ea' };
+
+/* ---------- boss intro cutscene ---------- */
+let paused = false, cutActive = false, cutTok = 0, cutBus = null;
+function bossIntro(def, done) {
+  const el = $('cut'); const tok = ++cutTok; const prevFocus = document.activeElement;
+  cutActive = true; paused = true;
+  $('cutPt').innerHTML = foeArt(def); $('cutRole').textContent = 'Boss incoming';
+  $('cutName').textContent = def.name; $('cutTitle').textContent = def.title || '';
+  let chips = ''; if (def.weak) chips += '<span class="chip t-' + def.weak + '">Weak: ' + def.weak + '</span>'; if (def.tough) chips += '<span class="chip res t-' + def.tough + '">Resists: ' + def.tough + '</span>';
+  $('cutChips').innerHTML = chips; $('cutText').textContent = '';
+  el.className = 'cut' + (motion === 'gentle' ? ' gentle' : ''); el.hidden = false;
+  say('Boss incoming: ' + def.name + '. ' + (def.taunt || ''));
+  if (soundOn && AC && AC.state === 'running') { try { cutBus = AC.createGain(); cutBus.connect(master); outNode = cutBus; SFX.bossSting(); } catch (e) { /* audio optional */ } outNode = null; }
+  let finished = false; let typer = null;
+  const finish = () => {
+    if (finished) return; finished = true; cutTok++; clearInterval(typer);
+    el.removeEventListener('click', finish); document.removeEventListener('keydown', onKey, true);
+    if (cutBus && AC) { try { cutBus.gain.setTargetAtTime(0, AC.currentTime, 0.05); } catch (e) { /* ignore */ } } cutBus = null;
+    el.classList.add('out');
+    setTimeout(() => { el.hidden = true; el.className = 'cut'; cutActive = false; paused = false; try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) { /* ignore */ } speak('odette', def.name + ' has arrived. Check its tags and hit its weak spot!', true); if (done) done(); }, 340);
+  };
+  const onKey = (e) => { if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); } };
+  el.addEventListener('click', finish); document.addEventListener('keydown', onKey, true);
+  const full = def.taunt || '';
+  const startAt = motion === 'gentle' ? 1500 : 2300;
+  setTimeout(() => {
+    if (tok !== cutTok) return; let i = 0;
+    typer = setInterval(() => {
+      if (tok !== cutTok) { clearInterval(typer); return; }
+      i++; $('cutText').textContent = full.slice(0, i); if (i % 3 === 0) play('type');
+      if (i >= full.length) { clearInterval(typer); setTimeout(() => { if (tok === cutTok) finish(); }, 1500); }
+    }, 28);
+  }, startAt);
+  setTimeout(() => { if (tok === cutTok) finish(); }, 12000);
+  const sk = $('cutSkip'); if (sk && sk.focus) { try { sk.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+}
 
 /* ---------- battle scene ---------- */
 const anim = (el, kf, opt) => { if (el && el.animate) return el.animate(kf, opt); return null; };
@@ -696,6 +834,7 @@ function setHp(foeEl, hp, max) {
   const bar = foeEl.querySelector('.hpbar i'); const tx = foeEl.querySelector('.hptxt');
   bar.style.width = (Math.max(0, hp) / max * 100).toFixed(1) + '%';
   tx.textContent = fmt(Math.max(0, Math.ceil(hp))) + ' / ' + fmt(max) + ' HP';
+  updateBossBar($('arena'), hp, max);
 }
 function makeFoe(f, hp) {
   const el = document.createElement('div'); el.className = 'foe' + (f.boss ? ' boss' : '');
@@ -735,6 +874,88 @@ function flashScreen(arena, color) {
   anim(e, [{ opacity: 0.5 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }); addFx(arena, e, 260);
 }
 
+function toggleBossUI(on) {
+  const tb = document.querySelector('.table'); if (tb) tb.classList.toggle('bossmode', !!on);
+  const tg = $('bossTag'); if (tg) tg.hidden = !on;
+}
+function updateBossBar(arena, hp, max) {
+  const bar = arena.querySelector('.bossbar'); if (!bar) return;
+  const pct = (Math.max(0, hp) / max * 100).toFixed(1) + '%'; const fr = hp / max;
+  bar.querySelector('.bb-fill').style.width = pct; bar.querySelector('.bb-chip').style.width = pct;
+  bar.querySelector('.bb-hp').textContent = fmt(Math.max(0, Math.ceil(hp))) + ' / ' + fmt(max) + ' HP';
+  bar.querySelector('.bb-phase').textContent = fr > 0.66 ? 'Phase 1' : fr > 0.33 ? 'Phase 2: Enraged' : 'Final phase';
+  arena.classList.toggle('p2', fr <= 0.66 && fr > 0.33); arena.classList.toggle('p3', fr <= 0.33);
+}
+function setBossBar(arena, f, hp) {
+  let bar = arena.querySelector('.bossbar');
+  if (!f) { if (bar) bar.remove(); arena.classList.remove('p2', 'p3'); return; }
+  const d = BOSSES[f.k];
+  if (!bar) { bar = document.createElement('div'); bar.className = 'bossbar'; arena.insertBefore(bar, arena.firstChild); }
+  bar.innerHTML = '<div class="bb-top"><b class="bb-name">' + d.name + '</b><span class="bb-title">' + (d.title || '') + '</span><span class="bb-phase"></span></div><div class="bb-track"><i class="bb-chip"></i><i class="bb-fill"></i><span class="tk" style="left:33%"></span><span class="tk" style="left:66%"></span></div><div class="bb-hp"></div>';
+  updateBossBar(arena, hp, f.max);
+}
+function phaseUp(arena, ph) {
+  banner(arena, ph === 2 ? 'ENRAGED!' : 'FINAL PHASE!', 'boss'); flashScreen(arena, '#ff4a2a'); shakeArena(arena, 9, 420); play('roar');
+  speak('odette', ph === 2 ? 'It is getting angry! Keep hitting it.' : 'Almost there! One more push!');
+}
+function fly(arena, from, to, o) {
+  const e = document.createElement('div'); e.className = 'ptl ' + o.cls;
+  e.style.cssText = 'left:' + from.x + 'px;top:' + from.y + 'px;width:' + o.size + 'px;height:' + Math.round(o.size * (o.h || 1)) + 'px';
+  arena.appendChild(e);
+  anim(e, [{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 }, { transform: 'translate(' + (to.x - from.x) + 'px,' + (to.y - from.y) + 'px) rotate(' + (o.rot || 0) + 'deg)', opacity: o.fade ? 0 : 1 }], { duration: o.dur, delay: o.delay || 0, easing: 'ease-in', fill: 'both' });
+  setTimeout(() => e.remove(), o.dur + (o.delay || 0) + 80);
+}
+function hurt(f, full) {
+  if (!f || !f.isConnected) return;
+  f.classList.add('hurt');
+  anim(f, full ? [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }] : [{ opacity: 1 }, { opacity: 0.5 }, { opacity: 1 }], { duration: 280 });
+  setTimeout(() => f.classList.remove('hurt'), 320);
+}
+function bossAttack(arena, foeEl, fighters, def, full) {
+  const r = arena.getBoundingClientRect(); const ptr = foeEl.querySelector('.pt').getBoundingClientRect();
+  const from = { x: ptr.left - r.left + ptr.width * 0.25, y: ptr.top - r.top + ptr.height * 0.5 };
+  const fr = fighters.map((f) => { const b = f.getBoundingClientRect(); return { f: f, x: b.left - r.left + b.width / 2, y: b.top - r.top + b.height / 2 }; });
+  if (!fr.length) return;
+  const ph = arena.classList.contains('p3') ? 3 : arena.classList.contains('p2') ? 2 : 1;
+  const lab = document.createElement('div'); lab.className = 'atkname'; lab.textContent = def.atk;
+  anim(lab, [{ opacity: 0, transform: 'translateX(-16px)' }, { opacity: 1, transform: 'none', offset: 0.15 }, { opacity: 1, transform: 'none', offset: 0.75 }, { opacity: 0 }], { duration: 1100, fill: 'forwards' }); addFx(arena, lab, 1150);
+  play('bossAtk', def.fx);
+  if (full) anim(foeEl, [{ transform: 'scale(1)' }, { transform: 'scale(1.1) translateX(-8px)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' });
+  const pick = () => fr[Math.floor(Math.random() * fr.length)];
+  if (def.fx === 'cannon') {
+    const n = 3 + ph * 2;
+    for (let i = 0; i < n; i++) { const tg = pick(); if (full) fly(arena, from, tg, { cls: 'ball', size: 13, dur: 380, delay: i * 110 }); setTimeout(() => { if (!arena.isConnected) return; burst(arena, tg.x, tg.y, '#ff9a4a', false); hurt(tg.f, full); }, (full ? 380 : 0) + i * 110); }
+  } else if (def.fx === 'audit') {
+    if (full) for (let i = 0; i < 6 + ph * 2; i++) { const tg = pick(); fly(arena, from, { x: tg.x + (Math.random() * 30 - 15), y: tg.y + (Math.random() * 30 - 15) }, { cls: 'paper', size: 18, h: 0.7, dur: 520, delay: i * 65, rot: 200 + Math.random() * 300 }); }
+    setTimeout(() => { if (arena.isConnected) fr.forEach((q, i) => setTimeout(() => hurt(q.f, full), i * 40)); }, full ? 700 : 0);
+  } else if (def.fx === 'spore') {
+    if (full) for (let i = 0; i < 5; i++) { const tg = pick(); fly(arena, from, tg, { cls: 'spore', size: 48, dur: 800, delay: i * 90, fade: true }); }
+    setTimeout(() => { if (arena.isConnected) fr.forEach((q) => { burst(arena, q.x, q.y, '#8aff6a', false); hurt(q.f, full); }); }, full ? 750 : 0);
+  } else if (def.fx === 'slam') {
+    const ring = document.createElement('div'); ring.className = 'ring'; ring.style.left = from.x + 'px'; ring.style.top = (ptr.top - r.top + ptr.height) + 'px';
+    anim(ring, [{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(' + (full ? 14 : 6) + ')', opacity: 0 }], { duration: 750, easing: 'ease-out', fill: 'forwards' }); addFx(arena, ring, 800);
+    shakeArena(arena, 10, 380);
+    fr.forEach((q) => setTimeout(() => { if (!arena.isConnected) return; hurt(q.f, full); if (full) anim(q.f, [{ transform: 'translateY(0)' }, { transform: 'translateY(-16px)' }, { transform: 'translateY(0)' }], { duration: 360 }); }, 160 + Math.max(0, (from.x - q.x)) * 0.5));
+  } else {
+    if (full) {
+      const fl = document.createElement('div'); fl.className = 'flame';
+      const tx = fr.reduce((m, q) => m + q.x, 0) / fr.length, ty = fr.reduce((m, q) => m + q.y, 0) / fr.length;
+      const dx = tx - from.x, dy = ty - from.y; const L = Math.max(120, Math.hypot(dx, dy) + 40); const ang = Math.atan2(-dy, -dx) * 180 / Math.PI;
+      fl.style.left = (from.x - L) + 'px'; fl.style.width = L + 'px'; fl.style.top = from.y + 'px';
+      anim(fl, [{ transform: 'rotate(' + ang + 'deg) scaleX(0)', opacity: 1 }, { transform: 'rotate(' + ang + 'deg) scaleX(1)', opacity: 1, offset: 0.4 }, { transform: 'rotate(' + ang + 'deg) scaleX(1)', opacity: 0 }], { duration: 760, easing: 'ease-out', fill: 'forwards' }); addFx(arena, fl, 800);
+    }
+    setTimeout(() => { if (arena.isConnected) fr.forEach((q, i) => setTimeout(() => { burst(arena, q.x, q.y, '#ff8a2a', false); hurt(q.f, full); }, i * 35)); }, full ? 260 : 0);
+  }
+}
+function fireworks(arena) {
+  const cols = ['#ffd24a', '#ff6b4a', '#3fc0b3', '#a98ae0', '#ffffff'];
+  for (let i = 0; i < 7; i++) later(() => { const w = arena.clientWidth, h = arena.clientHeight; burst(arena, w * (0.12 + Math.random() * 0.76), h * (0.25 + Math.random() * 0.4), cols[i % cols.length], true); }, i * 140);
+}
+function lootCard(arena, gold) {
+  const e = document.createElement('div'); e.className = 'loot'; e.innerHTML = '<b>Boss defeated</b><span>Loot: +' + fmt(gold) + ' gold</span>';
+  anim(e, [{ opacity: 0, transform: 'translate(-50%,14px) scale(.9)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: 0.15 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: 0.8 }, { opacity: 0, transform: 'translate(-50%,-8px)' }], { duration: 2400, fill: 'forwards' }); addFx(arena, e, 2450);
+}
+
 function renderArena(t) {
   fightTok++; fightTimers.forEach(clearTimeout); fightTimers = [];
   const arena = $('arena'); arena.textContent = '';
@@ -755,8 +976,11 @@ function renderArena(t) {
   else if (S.foe) foeEl = makeFoe(S.foe, S.foe.hp);
   else { foeEl = document.createElement('div'); foeEl.className = 'foe'; foeEl.innerHTML = '<div class="pt">' + SIL + '</div><div class="nm">A foe approaches<small>Wait for the first turn</small></div>'; }
   arena.appendChild(foeEl);
+  paused = cutActive || !!(fi && fi.next && fi.next.boss);
   const isBoss = fi ? fi.boss : !!(S.foe && S.foe.boss);
-  arena.className = 'arena' + (isBoss ? ' bossfight' : '');
+  arena.className = 'arena' + (isBoss ? ' bossfight' : '') + (motion === 'gentle' ? ' calm' : '');
+  if (isBoss) setBossBar(arena, { k: fi ? fi.k : S.foe.k, max: fi ? fi.max : S.foe.max }, fi ? fi.hp0 : S.foe.hp);
+  toggleBossUI(isBoss);
   if (!fi) return;
 
   const full = motion === 'full';
@@ -780,7 +1004,8 @@ function renderArena(t) {
         anim(fe.firstChild, [{ boxShadow: '0 0 0 2px ' + SUITC[tag] + ', 0 0 0 rgba(255,255,255,0)' }, { boxShadow: '0 0 0 3px #fff, 0 0 18px ' + SUITC[tag] }, { boxShadow: '0 0 0 2px ' + SUITC[tag] + ', 0 0 0 rgba(255,255,255,0)' }], { duration: 340 });
       }, t0);
       later(() => {
-        hp -= dmg; setHp(foeEl, hp, fi.max);
+        const pf = hp / fi.max; hp -= dmg; setHp(foeEl, hp, fi.max);
+        if (fi.boss) { const nf = hp / fi.max; if (pf > 0.66 && nf <= 0.66) phaseUp(arena, 2); if (pf > 0.33 && nf <= 0.33) phaseUp(arena, 3); }
         const crit = hits.length > 1 && dmg >= avg * 2.2;
         const kind = fi.fx ? fi.fx[i] : '';
         const b = portraitEl().getBoundingClientRect(), r = ar();
@@ -814,17 +1039,20 @@ function renderArena(t) {
       shakeArena(arena, fi.boss ? 9 : 6, 360);
       banner(arena, fi.boss ? 'BOSS DOWN!' : 'DEFEATED!', fi.boss ? 'boss' : '');
       popup(arena, b.left - r.left + b.width / 2 - 20, b.top - r.top + 40, '+' + fmt(fi.kill.bounty) + ' bounty', 'bounty');
+      if (fi.boss) { fireworks(arena); lootCard(arena, fi.kill.bounty); }
     }, end);
     later(() => {
       const nf = makeFoe(fi.next, fi.next.max);
       arena.replaceChild(nf, foeEl); foeEl = nf;
-      arena.className = 'arena' + (fi.next.boss ? ' bossfight' : '');
+      arena.className = 'arena' + (fi.next.boss ? ' bossfight' : '') + (motion === 'gentle' ? ' calm' : '');
+      setBossBar(arena, fi.next.boss ? { k: fi.next.k, max: fi.next.max } : null, fi.next.max); toggleBossUI(fi.next.boss);
       anim(nf, full ? [{ transform: 'translateX(60px)', opacity: 0 }, { transform: 'none', opacity: 1 }] : [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
       play('foeIn', fi.next.boss);
-      if (fi.next.boss) { banner(arena, 'BOSS!', 'boss'); flashScreen(arena, '#ff6b4a'); }
+      if (fi.next.boss) bossIntro(BOSSES[fi.next.k]);
     }, end + 700);
   } else {
     later(() => {
+      if (fi.boss) { bossAttack(arena, foeEl, fighters, BOSSES[fi.k], full); return; }
       const live = fighters[Math.floor(Math.random() * fighters.length)];
       if (!live) return;
       play('foeSwing');
@@ -998,6 +1226,7 @@ function offline(sec) {
 let last = performance.now(); let saveT = 0;
 function frame(now) {
   let dt = (now - last) / 1000; last = now;
+  if (paused) dt = 0;
   if (dt > 2) { offline(dt); dt = 0; }
   advance(Math.min(dt, 0.5));
   if (handDirty) { renderHand(); renderArena(lastTurn); handDirty = false; }
@@ -1014,7 +1243,7 @@ function frame(now) {
 }
 
 /* ---------- wiring ---------- */
-function hustle() { S.t += 0.4; play('tick'); }
+function hustle() { if (paused) return; S.t += 0.4; play('tick'); }
 $('hustle').addEventListener('click', hustle);
 document.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && !/^(INPUT|TEXTAREA|BUTTON)$/.test(document.activeElement.tagName)) { e.preventDefault(); hustle(); }
@@ -1073,7 +1302,7 @@ window.addEventListener('pagehide', save);
   }
   speak('odette', away0 > 30 ? 'Welcome back to the market.' : 'Welcome to the market! Your deck plays itself every turn, and the gold it makes also hurts whoever turns up to rob us. Spend it on more cards.', true);
   refreshMarket();
-  window.deckmonger = { FOES, BOSSES, foeArt, CAST, portrait, play, unlockAudio, getAC: () => AC, setMotion: (m) => { motion = m; }, renderArena, get S() { return S; }, playTurn, buy, trim, advance, offline, retire, DEFS, costOf, renownGain, newRun, blank, setS: (s) => { S = s; } };
+  window.deckmonger = { bossIntro, BOSSES, FOES, BOSSES, foeArt, CAST, portrait, play, unlockAudio, getAC: () => AC, setMotion: (m) => { motion = m; }, renderArena, get S() { return S; }, playTurn, buy, trim, advance, offline, retire, DEFS, costOf, renownGain, newRun, blank, setS: (s) => { S = s; } };
   last = performance.now();
   requestAnimationFrame(frame);
 })();
