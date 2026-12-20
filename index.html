@@ -71,6 +71,30 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .bubble.pop { animation: pop .28s ease-out; }
 @keyframes pop { from { transform: translateY(5px); opacity: .35; } to { transform: none; opacity: 1; } }
 
+/* online */
+.on-status { min-height: 22px; margin: 0; color: var(--good); font-size: 14px; }
+.on-status.bad { color: #ff9c7a; }
+.on-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.on-card { background: #1c150c; border: 1px solid #3d3019; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.on-card h3 { margin: 0; font: 700 18px var(--font-display); color: #ffe29a; }
+.on-card label { font-size: 13px; color: #d8cdb0; }
+.on-card .chk { display: flex; gap: 8px; align-items: center; }
+.on-card input[type="text"] { background: #120e08; border: 1px solid #4a3a1e; color: var(--text); border-radius: 8px; padding: 9px 10px; font: 14px var(--font-mono); min-width: 0; flex: 1; width: 100%; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.on-board { background: #1c150c; border: 1px solid #3d3019; border-radius: 14px; padding: 14px 16px 16px; }
+.on-boardhead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.on-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.on-tabs button { background: #2a2113; border: 1px solid #4a3a1e; color: #cfc4a6; border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: 13px; }
+.on-tabs button[aria-selected="true"] { background: var(--brass); color: #2a1c05; border-color: var(--brass); }
+.lb { display: flex; flex-direction: column; gap: 3px; }
+.lbrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 8px; background: #241a0d; }
+.lbrow:nth-child(1) .rk { color: #ffd24a; } .lbrow:nth-child(2) .rk { color: #d6dbe4; } .lbrow:nth-child(3) .rk { color: #d49a6a; }
+.lbrow .rk { font: 700 15px var(--font-mono); color: #b6a888; }
+.lbrow .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lbrow .vl { font: 600 15px var(--font-mono); color: var(--brass); }
+.lbrow.me { background: #3a2b10; outline: 1px solid var(--brass); }
+.lbgap { text-align: center; color: #b6a888; }
+
 /* shop */
 .shopbtn { align-self: center; }
 .stat.med b { color: var(--brass); }
@@ -406,6 +430,7 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
       <div class="stat ren"><small>Renown</small><b id="renown">0</b></div>
       <div class="stat med" id="medStat" hidden><small>Medals</small><b id="medals">0</b></div>
       <button class="btn shopbtn" id="shopBtn" type="button">Shop</button>
+      <button class="btn shopbtn" id="onBtn" type="button">Online</button>
       <button class="iconbtn" id="snd" type="button" aria-pressed="true" aria-label="Sound effects on" title="Sound effects"></button>
     </div>
   </header>
@@ -478,6 +503,45 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
     <button class="btn warn" id="wipe" type="button">Erase progress</button>
     <span>Progress is saved in this browser.</span>
   </footer>
+</div>
+
+<div class="shop online" id="online" hidden role="dialog" aria-modal="true" aria-labelledby="onTitle">
+  <div class="shop-inner">
+    <header class="shop-head">
+      <div><h2 id="onTitle">Leaderboard and cloud saves</h2><p class="hint" style="margin:6px 0 0">Compete with everyone, and keep your progress safe across devices.</p></div>
+      <button class="btn" id="onClose" type="button">Close</button>
+    </header>
+    <p class="on-status" id="onStatus" role="status"></p>
+    <div class="on-grid">
+      <section class="on-card">
+        <h3>Your profile</h3>
+        <label for="onName">Name on the leaderboard</label>
+        <input id="onName" type="text" maxlength="16" autocomplete="off" placeholder="2 to 16 letters or numbers">
+        <label class="chk"><input id="onLb" type="checkbox"> Send my score automatically</label>
+        <div><button class="btn go" id="onSubmit" type="button">Submit my score</button></div>
+        <p class="hint" style="margin:0">Your name and scores are public. Scores come from your browser and are not verified.</p>
+      </section>
+      <section class="on-card">
+        <h3>Cloud save</h3>
+        <p class="hint" style="margin:0" id="onSaveInfo"></p>
+        <div class="row-actions"><button class="btn go" id="onSaveBtn" type="button">Create cloud save</button><label class="chk"><input id="onAuto" type="checkbox"> Save automatically</label></div>
+        <div id="onCodeRow" hidden>
+          <label for="onCode">Your save code (keep it private)</label>
+          <div class="row-actions"><input id="onCode" type="text" readonly><button class="btn" id="onCopy" type="button">Copy</button></div>
+        </div>
+        <label for="onLoadCode">Load a save from a code</label>
+        <div class="row-actions"><input id="onLoadCode" type="text" autocomplete="off" placeholder="Paste a save code"><button class="btn" id="onLoad" type="button">Load</button></div>
+      </section>
+    </div>
+    <section class="on-board">
+      <div class="on-boardhead">
+        <div class="on-tabs" id="onTabs" role="tablist" aria-label="Leaderboard"><button type="button" role="tab" data-tab="best" aria-selected="true">Best run</button><button type="button" role="tab" data-tab="renown" aria-selected="false">Renown</button><button type="button" role="tab" data-tab="kills" aria-selected="false">Foes beaten</button><button type="button" role="tab" data-tab="bosses" aria-selected="false">Bosses</button></div>
+        <button class="btn" id="onRefresh" type="button">Refresh</button>
+      </div>
+      <div class="lb" id="onTable"></div>
+      <p class="hint" id="onUpdated" style="margin:8px 0 0"></p>
+    </section>
+  </div>
 </div>
 
 <div class="shop" id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="shopTitle">
@@ -731,7 +795,7 @@ let deckDirty = true;
 let perksDirty = true;
 
 function blank() {
-  return { v: 1, gold: 0, run: 0, life: 0, best: 0, renown: 0, spent: 0, medals: 0, medalsEver: 0, interlude: false, lastRun: 0, lastGain: 0, retires: 0, tip: 0, tipW: 0, kills: 0, runKills: 0, foe: null, turns: 0, turnsAll: 0,
+  return { v: 1, cloud: { pid: '', name: '', saveId: '', lb: false, auto: true, lastSave: 0, lastScore: 0 }, gold: 0, run: 0, life: 0, best: 0, renown: 0, spent: 0, medals: 0, medalsEver: 0, interlude: false, lastRun: 0, lastGain: 0, retires: 0, tip: 0, tipW: 0, kills: 0, runKills: 0, foe: null, turns: 0, turnsAll: 0,
     cards: {}, nextU: 1, draw: [], discard: [], bought: {}, trims: 0, t: 0, need: 4, skip: 0, ema: 0,
     legacy: { hand: 0, speed: 0, discount: 0, pack: 0, seed: 0, trimcut: 0, bounty: 0, recruit: 0, weak: 0, pierce: 0, slayer: 0, coinp: 0, charm: 0, rush: 0, away: 0, dividend: 0 }, saved: Date.now() };
 }
@@ -1368,7 +1432,7 @@ function renderShop() {
   $('shopMedEmpty').hidden = S.medalsEver > 0 || S.medals > 0;
 }
 function openShop(fromRetire) {
-  if (cutActive) return;
+  if (cutActive || onlineOpen) return;
   shopFrom = !!fromRetire; shopOpen = true; hold = true; shopPrevFocus = document.activeElement;
   const k = CAST.bram; $('shopAvatar').innerHTML = portrait(k.p);
   $('shop').hidden = false; renderShop(); play('bell');
@@ -1380,7 +1444,7 @@ function closeShop() {
   try { if (shopPrevFocus && shopPrevFocus.focus) shopPrevFocus.focus(); } catch (e) { /* ignore */ }
 }
 function startNextRun() {
-  S.interlude = false; newRun(); save(); closeShop();
+  S.interlude = false; newRun(); save(); closeShop(); cloudAuto('event');
   say('A fresh deck is waiting.'); speak('odette', 'A fresh start. The Guild remembers you.', true);
 }
 function buyUpgrade(id) {
@@ -1396,6 +1460,124 @@ function buyUpgrade(id) {
   if (card) { card.classList.add('bought'); setTimeout(() => card.classList.remove('bought'), 700); }
   const bal = $(u.cur === 'ren' ? 'shopRen' : 'shopMed'); bal.classList.remove('bump'); void bal.offsetWidth; bal.classList.add('bump');
   return true;
+}
+
+/* ---------- online: leaderboard and cloud saves ---------- */
+const NET = { base: 'https://api.restful-api.dev/objects', board: 'ff808181a2289a8e01a294365617496d' };
+let onlineOpen = false, onTab = 'best', board = null, boardAt = 0, onBusy = false, onLoading = false, loadArmed = 0;
+function netDay() { return new Date().toISOString().slice(0, 10); }
+function netUsed() { try { const o = JSON.parse(localStorage.getItem('deckmonger-net') || '{}'); return o.day === netDay() ? o.n : 0; } catch (e) { return 0; } }
+function netCount() { try { localStorage.setItem('deckmonger-net', JSON.stringify({ day: netDay(), n: netUsed() + 1 })); } catch (e) { /* ignore */ } }
+async function netReq(method, id, body, auto) {
+  if (netUsed() >= (auto ? 30 : 46)) throw new Error('limit');
+  netCount();
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const to = setTimeout(() => { if (ctl) ctl.abort(); }, 9000);
+  try {
+    const r = await fetch(NET.base + (id ? '/' + id : ''), { method: method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined, signal: ctl ? ctl.signal : undefined });
+    if (!r.ok) throw new Error('http ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(to); }
+}
+const cleanName = (n) => String(n || '').replace(/[^\p{L}\p{N} _-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+function pid() {
+  if (!S.cloud.pid) { const a = new Uint8Array(8); try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < 8; i++) a[i] = Math.floor(Math.random() * 256); } S.cloud.pid = Array.from(a, (b) => b.toString(16).padStart(2, '0')).join(''); }
+  return S.cloud.pid;
+}
+function onSay(msg, bad) { const el = $('onStatus'); if (!el) return; el.textContent = msg; el.classList.toggle('bad', !!bad); }
+function netErr(e) {
+  const m = String((e && e.message) || e);
+  if (m === 'limit') return 'You have used today’s online requests. Try again tomorrow.';
+  if (/http 404/.test(m)) return 'The online service could not find that item.';
+  if (/http [45]\d\d/.test(m)) return 'The online service is busy or full. Try again later.';
+  return 'Could not reach the online service. Check your connection. (It also does not work inside the Claude artifact preview.)';
+}
+function validEntry(e) { return e && typeof e.n === 'string' && e.n.length <= 16 && [e.b, e.r, e.k, e.m].every((v) => typeof v === 'number' && isFinite(v) && v >= 0 && v < 1e18); }
+function boardPlayers(o) { const pl = (o && o.data && o.data.players && typeof o.data.players === 'object') ? o.data.players : {}; const clean = {}; Object.keys(pl).forEach((k) => { if (validEntry(pl[k])) clean[k] = pl[k]; }); return clean; }
+function toList(clean) { return Object.keys(clean).map((k) => Object.assign({ id: k }, clean[k])); }
+async function fetchBoard(auto) {
+  const o = await netReq('GET', NET.board, null, auto);
+  board = toList(boardPlayers(o)); boardAt = Date.now(); return board;
+}
+function myEntry() { return { n: S.cloud.name, b: Math.floor(S.best), r: S.renown, k: S.kills, m: S.medalsEver, t: Date.now() }; }
+async function submitScore(auto) {
+  if (!S.cloud.name) throw new Error('name');
+  const o = await netReq('GET', NET.board, null, auto);
+  const clean = boardPlayers(o);
+  clean[pid()] = myEntry();
+  const keys = Object.keys(clean);
+  if (keys.length > 300) { keys.sort((a, b) => clean[b].b - clean[a].b); keys.slice(300).forEach((k) => { delete clean[k]; }); }
+  await netReq('PUT', NET.board, { name: 'deckmonger-leaderboard', data: { v: 1, players: clean } }, auto);
+  S.cloud.lastScore = Date.now(); save();
+  board = toList(clean); boardAt = Date.now();
+}
+async function cloudSave(auto) {
+  const snap = JSON.parse(JSON.stringify(S));
+  if (!S.cloud.saveId) {
+    const r = await netReq('POST', '', { name: 'deckmonger-save', data: snap }, auto);
+    S.cloud.saveId = r.id;
+  } else {
+    await netReq('PUT', S.cloud.saveId, { name: 'deckmonger-save', data: snap }, auto);
+  }
+  S.cloud.lastSave = Date.now(); save();
+}
+async function cloudLoad(code) {
+  const r = await netReq('GET', code.trim(), null, false);
+  const o = r && r.data ? load(JSON.stringify(r.data)) : null;
+  if (!o) throw new Error('bad');
+  o.cloud = Object.assign({}, o.cloud, { saveId: code.trim() });
+  S = o; setNeed(); lastTurn = null; handDirty = deckDirty = perksDirty = true; marketBuilt = false; save();
+  if (S.interlude) { closeOnline(); openShop(true); }
+}
+function cloudAuto(reason) {
+  if (!S || !S.cloud) return;
+  const now = Date.now();
+  if (S.cloud.saveId && S.cloud.auto && now - S.cloud.lastSave > (reason === 'tick' ? 20 * 60000 : 60000)) cloudSave(true).catch(() => { /* quiet */ });
+  if (S.cloud.lb && S.cloud.name && now - S.cloud.lastScore > (reason === 'tick' ? 15 * 60000 : 60000)) submitScore(true).catch(() => { /* quiet */ });
+}
+const ON_TABS = { best: ['Best run', 'b'], renown: ['Renown', 'r'], kills: ['Foes beaten', 'k'], bosses: ['Bosses', 'm'] };
+function renderBoard() {
+  const root = $('onTable'); root.textContent = '';
+  const key = ON_TABS[onTab][1];
+  document.querySelectorAll('#onTabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === onTab)));
+  if (!board) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Loading the leaderboard...'; root.appendChild(p); return; }
+  const list = board.slice().sort((a, b) => b[key] - a[key] || b.b - a.b);
+  if (!list.length) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Nobody is on the leaderboard yet. Pick a name and submit your score to be first.'; root.appendChild(p); $('onUpdated').textContent = ''; return; }
+  const me = S.cloud.pid; const top = list.slice(0, 50); const myRank = list.findIndex((e) => e.id === me);
+  const row = (e, i) => {
+    const r = document.createElement('div'); r.className = 'lbrow' + (e.id === me ? ' me' : '');
+    const a = document.createElement('span'); a.className = 'rk'; a.textContent = String(i + 1);
+    const n = document.createElement('span'); n.className = 'nm'; n.textContent = e.n;
+    const v = document.createElement('span'); v.className = 'vl'; v.textContent = key === 'b' ? fmt(e[key]) : fmtInt(e[key]);
+    r.append(a, n, v); return r;
+  };
+  top.forEach((e, i) => root.appendChild(row(e, i)));
+  if (myRank >= 50) { const d = document.createElement('div'); d.className = 'lbgap'; d.textContent = '...'; root.appendChild(d); root.appendChild(row(list[myRank], myRank)); }
+  $('onUpdated').textContent = 'Updated ' + new Date(boardAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' · ' + list.length + ' player' + (list.length === 1 ? '' : 's');
+}
+function renderOnline() {
+  $('onName').value = S.cloud.name; $('onLb').checked = !!S.cloud.lb; $('onAuto').checked = S.cloud.auto !== false;
+  const has = !!S.cloud.saveId;
+  $('onCodeRow').hidden = !has; $('onCode').value = S.cloud.saveId || '';
+  $('onSaveInfo').textContent = has ? 'Cloud save created. Last saved ' + (S.cloud.lastSave ? new Date(S.cloud.lastSave).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'never') + '.' : 'No cloud save yet. Create one to play on another device or keep a backup.';
+  $('onSaveBtn').textContent = has ? 'Save now' : 'Create cloud save';
+  renderBoard();
+}
+async function refreshBoard() {
+  if (onLoading) return; onLoading = true; $('onRefresh').disabled = true; if (!onBusy) onSay('Loading...');
+  try { await fetchBoard(false); if (!onBusy) onSay(''); } catch (e) { onSay(netErr(e), true); }
+  onLoading = false; $('onRefresh').disabled = false; if (onlineOpen) renderBoard();
+}
+function openOnline() {
+  if (shopOpen || cutActive) return;
+  onlineOpen = true; hold = true; shopPrevFocus = document.activeElement;
+  $('online').hidden = false; renderOnline(); onSay('');
+  setTimeout(() => { const g = $('onClose'); if (g && g.focus) { try { g.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } }, 50);
+  if (!board || Date.now() - boardAt > 60000) refreshBoard();
+}
+function closeOnline() {
+  onlineOpen = false; if (!shopOpen) hold = false; $('online').hidden = true;
+  try { if (shopPrevFocus && shopPrevFocus.focus) shopPrevFocus.focus(); } catch (e) { /* ignore */ }
 }
 
 let spokeAt = 0;
@@ -1460,6 +1642,7 @@ function advance(dt) {
     S.t -= S.need;
     const prev = S.ema;
     lastTurn = playTurn(); setNeed(); handDirty = true;
+    if (lastTurn.fight.kill && lastTurn.fight.boss) cloudAuto('event');
     if (lastTurn.fight.kill) { const fd = foeDef(lastTurn.fight); speak('odette', fd.name + (lastTurn.fight.boss ? ' falls! The whole market cheers. A Medal for the shop, and +' : ' is down. +') + fmt(lastTurn.fight.kill.bounty) + ' gold bounty.', lastTurn.fight.boss); }
     else if (lastTurn.ids.indexOf('charter') >= 0 && Math.random() < 0.3) speak('vance', "The Guild's cut lifts the whole table.");
     else if (S.turns > 6 && lastTurn.total > prev * 1.8) speak('odette', 'What a hand! +' + fmt(lastTurn.total) + ' gold.');
@@ -1492,7 +1675,7 @@ function frame(now) {
   hud();
   saveT += dt; hudTick += dt;
   if (hudTick > 0.2) {
-    hudTick = 0; refreshMarket(); refreshDeckButtons(); tips();
+    hudTick = 0; refreshMarket(); refreshDeckButtons(); tips(); if (!onlineOpen) cloudAuto('tick');
   }
   if (saveT > 5) { saveT = 0; save(); }
   requestAnimationFrame(frame);
@@ -1502,6 +1685,7 @@ function frame(now) {
 function hustle() { if (paused || hold) return; S.t += 0.4; play('tick'); }
 $('hustle').addEventListener('click', hustle);
 document.addEventListener('keydown', (e) => {
+  if (onlineOpen) { if (e.code === 'Escape') closeOnline(); return; }
   if (shopOpen) { if (e.code === 'Escape' && !shopFrom) closeShop(); return; }
   if (e.code === 'Space' && !/^(INPUT|TEXTAREA|BUTTON)$/.test(document.activeElement.tagName)) { e.preventDefault(); hustle(); }
 });
@@ -1535,6 +1719,38 @@ $('wipe').addEventListener('click', () => {
   S = blank(); newRun(); marketBuilt = false; save(); say('Progress erased.');
 });
 $('shopBtn').addEventListener('click', () => openShop(false));
+$('onBtn').addEventListener('click', openOnline);
+$('onClose').addEventListener('click', closeOnline);
+$('onRefresh').addEventListener('click', refreshBoard);
+document.querySelectorAll('#onTabs button').forEach((b) => b.addEventListener('click', () => { onTab = b.dataset.tab; renderBoard(); }));
+$('onName').addEventListener('input', () => { S.cloud.name = cleanName($('onName').value); save(); });
+$('onLb').addEventListener('change', () => { S.cloud.lb = $('onLb').checked; save(); onSay(S.cloud.lb ? 'Your score will be sent automatically from now on.' : 'Automatic score sending is off. Your last entry stays until it is replaced.'); });
+$('onAuto').addEventListener('change', () => { S.cloud.auto = $('onAuto').checked; save(); });
+$('onSubmit').addEventListener('click', async () => {
+  if (onBusy) return;
+  S.cloud.name = cleanName($('onName').value);
+  if (S.cloud.name.length < 2) { onSay('Pick a name with at least 2 letters or numbers.', true); return; }
+  S.cloud.lb = true; $('onLb').checked = true; onBusy = true; $('onSubmit').disabled = true; onSay('Sending your score...');
+  try { await submitScore(false); onSay('Score sent. You are on the leaderboard.'); } catch (e) { onSay(netErr(e), true); }
+  onBusy = false; $('onSubmit').disabled = false; renderBoard();
+});
+$('onSaveBtn').addEventListener('click', async () => {
+  if (onBusy) return; onBusy = true; $('onSaveBtn').disabled = true; onSay('Saving...');
+  try { await cloudSave(false); renderOnline(); onSay('Saved to the cloud.'); } catch (e) { onSay(netErr(e), true); }
+  onBusy = false; $('onSaveBtn').disabled = false;
+});
+$('onCopy').addEventListener('click', () => {
+  const c = S.cloud.saveId; if (!c) return;
+  try { navigator.clipboard.writeText(c).then(() => onSay('Save code copied. Keep it private.'), () => { $('onCode').select(); onSay('Select the code and copy it.'); }); } catch (e) { $('onCode').select(); onSay('Select the code and copy it.'); }
+});
+$('onLoad').addEventListener('click', async () => {
+  const code = $('onLoadCode').value.trim();
+  if (!/^[0-9a-f]{32}$/i.test(code)) { onSay('That does not look like a save code.', true); return; }
+  if (!loadArmed) { loadArmed = 1; $('onLoad').textContent = 'Confirm: replace my progress'; setTimeout(() => { loadArmed = 0; $('onLoad').textContent = 'Load'; }, 5000); onSay('Loading replaces the progress in this browser.'); return; }
+  loadArmed = 0; $('onLoad').textContent = 'Load'; if (onBusy) return; onBusy = true; onSay('Loading...');
+  try { await cloudLoad(code); if (onlineOpen) { renderOnline(); onSay('Save loaded.'); } } catch (e) { onSay(/bad/.test(String(e && e.message)) ? 'That code does not hold a Deckmonger save.' : netErr(e), true); }
+  onBusy = false;
+});
 $('openShop').addEventListener('click', () => openShop(false));
 $('shopGo').addEventListener('click', () => { if (shopFrom) startNextRun(); else closeShop(); });
 $('shop').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[data-up]'); if (b) buyUpgrade(b.getAttribute('data-up')); });
