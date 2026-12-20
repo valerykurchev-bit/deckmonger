@@ -71,6 +71,59 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .bubble.pop { animation: pop .28s ease-out; }
 @keyframes pop { from { transform: translateY(5px); opacity: .35; } to { transform: none; opacity: 1; } }
 
+/* shop */
+.shopbtn { align-self: center; }
+.stat.med b { color: var(--brass); }
+.balrow { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; color: var(--text-dim); }
+.balrow .sep { width: 10px; }
+.balrow b.r, .bal.r b { color: #c9b6ee; } .balrow b.m, .bal.m b { color: var(--brass); }
+.owned { display: flex; flex-wrap: wrap; gap: 6px; }
+.ochip { font: 500 12px var(--font-body); padding: 3px 9px; border-radius: 99px; border: 1px solid var(--felt-line); background: #10261d; color: var(--text); }
+.ochip.med { border-color: var(--brass-deep); }
+.shop { position: fixed; inset: 0; z-index: 55; overflow-y: auto; background: radial-gradient(900px 500px at 50% -10%, #3a2a14 0%, transparent 70%), #130f0a; animation: shopIn .3s ease-out both; padding: 0 max(16px, env(safe-area-inset-left, 0px)) 40px; padding-top: env(safe-area-inset-top, 0px); }
+.shop[hidden] { display: none; }
+@keyframes shopIn { from { opacity: 0; } to { opacity: 1; } }
+.shop-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-top: 18px; }
+.shop-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.shop-keeper { display: flex; gap: 14px; align-items: center; flex: 1; min-width: 260px; }
+.shop-keeper .avatar { width: 88px; height: 88px; }
+.shop-bal { display: flex; gap: 12px; }
+.bal { display: flex; flex-direction: column; align-items: flex-end; padding: 8px 14px; border: 1px solid #4a3a1e; border-radius: 12px; background: #1c150c; min-width: 96px; }
+.bal small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #b6a888; }
+.bal b { font: 600 26px/1.1 var(--font-mono); }
+.bal b.bump { animation: bump .45s ease-out; }
+@keyframes bump { 40% { transform: scale(1.35); } }
+.shop-note { padding: 10px 14px; border-radius: 10px; background: #1f1a0e; border: 1px solid var(--brass-deep); color: #e9dfc4; }
+.shop-note b.r { color: #c9b6ee; }
+.shop h2 { margin: 4px 0 0; font: 800 clamp(28px, 6vw, 42px)/1 var(--font-display); color: #ffe29a; letter-spacing: -.01em; }
+.shop-sec { margin: 8px 0 0; font: 700 14px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: #e9dfc4; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.shop-sec small { font: 500 12px var(--font-body); letter-spacing: 0; text-transform: none; color: #b6a888; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.up { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: #1c150c; border: 1px solid #3d3019; position: relative; }
+.up.med { border-color: #5a4418; background: #211809; }
+.up .g { width: 56px; height: 56px; border-radius: 12px; }
+.up b { font: 700 15px var(--font-display); }
+.up small { display: block; color: #b6a888; font-size: 12px; }
+.up p { margin: 4px 0 4px; font-size: 13px; color: #d8cdb0; }
+.up .eff { font: 500 12px var(--font-mono); color: #e9dfc4; }
+.up .eff em { font-style: normal; color: var(--good); }
+.up .arr { color: #b6a888; }
+.pips { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.pips i { width: 12px; height: 6px; border-radius: 3px; background: #3a2e18; }
+.pips i.on { background: var(--brass); box-shadow: 0 0 6px #dfaa4766; }
+.buyup { min-width: 64px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font: 600 15px var(--font-mono); background: #2a2113; border-color: #4a3a1e; color: #8f846c; }
+.buyup.ok { background: var(--brass); color: #2a1c05; border-color: var(--brass); }
+.buyup.ok.ren { background: #c9b6ee; border-color: #c9b6ee; }
+.buyup:disabled { opacity: .55; cursor: not-allowed; }
+.buyup .cur { flex: none; }
+.up.bought { animation: bought .7s ease-out; }
+@keyframes bought { 0% { box-shadow: 0 0 0 0 #ffe29a; } 30% { box-shadow: 0 0 0 4px #ffe29a, 0 0 28px #dfaa47; transform: scale(1.02); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.shop-foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; padding: 14px 0 max(14px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, transparent, #130f0a 40%); }
+.shop-foot .btn { font-size: 16px; padding: 12px 22px; }
+.loot .medal { color: var(--brass); font: 700 15px var(--font-mono); }
+@media (max-width: 520px) { .shop-keeper .avatar { width: 64px; height: 64px; } .up { grid-template-columns: 46px minmax(0, 1fr); } .up .g { width: 46px; height: 46px; } .buyup { grid-column: 1 / -1; } .bal { min-width: 0; flex: 1; } .shop-bal { flex: 1; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .shop, .up.bought, .bal b.bump { animation: none; } }
+
 /* boss fight UI */
 .table.bossmode { border-color: var(--brass); box-shadow: inset 0 0 0 5px #0f241d, inset 0 0 0 6px var(--brass), 0 0 30px #ff5a3a30; }
 .table.bossmode .bar i { background: linear-gradient(90deg, #b4452c, #ffb04a); }
@@ -158,6 +211,25 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .float.crit { color: #ff9c4a; font-size: 26px; text-shadow: 0 0 10px #ff6b1a, 0 2px 3px #000c; }
 .arena.bossfight { border-color: var(--brass); box-shadow: inset 0 0 0 1px #dfaa4755, 0 0 18px #dfaa4733; }
 
+/* fight extras */
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@keyframes breathe { 50% { transform: scale(1.03); } }
+.arena.calm .fighter .pt, .arena.calm .foe .pt { animation: none; }
+.combo { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 6; pointer-events: none; display: flex; align-items: baseline; gap: 6px; font: 700 13px var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: #e9dfc4; text-shadow: 0 2px 6px #000b; }
+.combo[hidden] { display: none; }
+.combo b { font: 800 26px/1 var(--font-mono); color: #ffe29a; }
+.combo span { font: 600 13px var(--font-mono); color: #ffb89a; letter-spacing: 0; text-transform: none; }
+.arena.bossfight .combo { top: 68px; }
+.blog { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-height: 82px; padding: 2px 6px; font: 500 12.5px/1.35 var(--font-mono); color: var(--text-dim); }
+.blog .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.blog .ln:last-child { color: var(--text); }
+.blog .ln.weak { color: #8cf5b4; } .blog .ln.resist { color: #9aa4b2; } .blog .ln.crit { color: #ff9c7a; } .blog .ln.foe { color: #ff8a6a; } .blog .ln.kill { color: var(--brass); } .blog .ln.buff { color: #c9b6ee; }
+.ptl.p-coin { border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff3b8, #e0a63a 60%, #a97a22); box-shadow: 0 0 12px #ffd24a, 0 0 0 2px #a97a22; }
+.ptl.p-card { border-radius: 3px; background: linear-gradient(135deg, #7ff0e2, #1f9a8c); border: 2px solid #e8fffb; box-shadow: 0 0 12px #3fc0b3; }
+.ptl.p-leaf { border-radius: 0 100% 0 100%; background: linear-gradient(135deg, #9af0a8, #3a9a52); box-shadow: 0 0 12px #5fcf7a; }
+.ptl.p-bolt { border-radius: 4px; background: linear-gradient(90deg, transparent, #c9a8ff 40%, #fff); box-shadow: 0 0 14px #a98ae0, 0 0 4px #fff; }
+.ptl.p-star { border-radius: 0; background: #9cc0ff; clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 82% 100%, 50% 76%, 18% 100%, 30% 60%, 0 38%, 38% 36%); filter: drop-shadow(0 0 6px #6fa0ea); }
+
 /* foe traits */
 .traits { display: flex; flex-direction: column; gap: 3px; align-items: center; }
 .chip { --c: var(--coin); font: 600 10.5px/1.2 var(--font-body); padding: 2px 8px; border-radius: 99px; background: #0b1c16; border: 1px solid var(--c); color: var(--text); white-space: nowrap; }
@@ -167,29 +239,29 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .float.resist { color: #9aa4b2; font-size: 15px; }
 
 /* battle */
-.arena { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; min-height: 178px; padding: 12px 14px 16px; border-radius: 14px; border: 1px solid var(--felt-line); background: linear-gradient(180deg, #1b3d31 0%, #12291f 62%, #0b1c16 62%, #0b1c16 100%); overflow: hidden; }
+.arena { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; min-height: 250px; padding: 12px 14px 16px; border-radius: 14px; border: 1px solid var(--felt-line); background: linear-gradient(180deg, #1b3d31 0%, #12291f 62%, #0b1c16 62%, #0b1c16 100%); overflow: hidden; }
 .party { display: flex; flex-wrap: wrap; gap: 8px 6px; align-items: flex-end; align-content: flex-end; flex: 1; min-width: 0; position: relative; z-index: 2; }
-.fighter { width: 48px; flex: none; position: relative; --suit: var(--coin); }
+.fighter { width: 66px; flex: none; position: relative; --suit: var(--coin); }
 .fighter.t-Draw { --suit: var(--draw); } .fighter.t-Grow { --suit: var(--grow); } .fighter.t-Boost { --suit: var(--mult); } .fighter.t-Luck { --suit: var(--luck); }
-.fighter .pt { width: 48px; height: 48px; border-radius: 11px; overflow: hidden; box-shadow: 0 0 0 2px var(--suit), 0 4px 6px #0008; background: #d9cfae; }
+.fighter .pt { width: 66px; height: 66px; border-radius: 13px; animation: bob 1.7s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.23s); overflow: hidden; box-shadow: 0 0 0 2px var(--suit), 0 4px 6px #0008; background: #d9cfae; }
 .fighter .pt svg, .foe .pt svg { display: block; width: 100%; height: 100%; }
 .fighter.ghost .pt { box-shadow: 0 0 0 2px var(--felt-line); opacity: .55; }
 .fighter.hurt .pt { filter: brightness(1.5) saturate(.4) sepia(1) hue-rotate(-30deg); }
 .fighter.buff::after { content: ""; position: absolute; inset: -5px; border-radius: 14px; border: 2px solid var(--brass); animation: ring .6s ease-out both; }
 @keyframes ring { from { opacity: 1; transform: scale(.85); } to { opacity: 0; transform: scale(1.35); } }
-.foe { position: relative; z-index: 2; flex: none; width: 160px; text-align: center; display: flex; flex-direction: column; gap: 5px; align-items: center; }
-.foe .pt { width: 92px; height: 92px; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 3px #b4452c, 0 6px 10px #0009; background: #d9b4a8; }
-.foe.boss .pt { width: 112px; height: 112px; box-shadow: 0 0 0 3px var(--brass), 0 0 22px #dfaa4766, 0 6px 10px #0009; }
+.foe { position: relative; z-index: 2; flex: none; width: 190px; text-align: center; display: flex; flex-direction: column; gap: 5px; align-items: center; }
+.foe .pt { width: 124px; height: 124px; border-radius: 16px; animation: breathe 2.6s ease-in-out infinite; overflow: hidden; box-shadow: 0 0 0 3px #b4452c, 0 6px 10px #0009; background: #d9b4a8; }
+.foe.boss .pt { width: 152px; height: 152px; box-shadow: 0 0 0 3px var(--brass), 0 0 22px #dfaa4766, 0 6px 10px #0009; }
 .foe .nm { font: 700 13px/1.15 var(--font-display); }
 .foe .nm small { display: block; font: 500 11px var(--font-body); color: var(--text-dim); }
 .hpbar { width: 100%; height: 10px; background: #0b1c16; border-radius: 99px; overflow: hidden; border: 1px solid #6b2a1f; }
 .hpbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #b4452c, #e8704d); transition: width .18s ease-out; }
 .hptxt { font: 500 11px var(--font-mono); color: var(--text-dim); }
-.float { position: absolute; z-index: 6; pointer-events: none; font: 700 19px/1 var(--font-mono); color: #ffd27a; text-shadow: 0 1px 3px #000c; white-space: nowrap; }
+.float { position: absolute; z-index: 6; pointer-events: none; font: 800 24px/1 var(--font-mono); color: #ffd27a; text-shadow: 0 1px 3px #000c; white-space: nowrap; }
 .float.bounty { color: var(--good); font-size: 22px; }
 .coin { position: absolute; z-index: 5; width: 9px; height: 9px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 1.5px var(--brass-deep); pointer-events: none; }
 .spark { position: absolute; z-index: 5; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; background: radial-gradient(circle, #fff 0 18%, #ffd27a 20% 40%, transparent 62%); border-radius: 50%; }
-@media (max-width: 520px) { .arena { gap: 8px; padding: 10px 10px 14px; min-height: 160px; } .foe { width: 108px; } .foe .pt { width: 72px; height: 72px; } .foe.boss .pt { width: 88px; height: 88px; } .fighter, .fighter .pt { width: 38px; } .fighter .pt { height: 38px; } }
+@media (max-width: 520px) { .arena { gap: 8px; padding: 10px 10px 14px; min-height: 210px; } .foe { width: 120px; } .foe .pt { width: 92px; height: 92px; } .foe.boss .pt { width: 108px; height: 108px; } .fighter, .fighter .pt { width: 46px; } .fighter .pt { height: 46px; } }
 
 /* table */
 .table { background: linear-gradient(180deg, var(--felt-hi), #12291f); border: 1px solid var(--felt-line); border-radius: 18px; padding: 16px; box-shadow: inset 0 0 0 5px #0f241d, inset 0 0 0 6px var(--felt-line); display: flex; flex-direction: column; gap: 14px; }
@@ -306,6 +378,8 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
       <div class="stat gold"><small>Gold</small><b id="gold">0</b></div>
       <div class="stat"><small>Per second</small><b id="gps">0</b></div>
       <div class="stat ren"><small>Renown</small><b id="renown">0</b></div>
+      <div class="stat med" id="medStat" hidden><small>Medals</small><b id="medals">0</b></div>
+      <button class="btn shopbtn" id="shopBtn" type="button">Shop</button>
       <button class="iconbtn" id="snd" type="button" aria-pressed="true" aria-label="Sound effects on" title="Sound effects"></button>
     </div>
   </header>
@@ -313,6 +387,7 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
   <section class="table" aria-label="Table">
     <div class="stage"><div class="avatar" id="avatar"></div><div class="bubble" id="bubble" role="status"><b id="bwho"></b><span id="btext"></span></div></div>
     <div class="arena" id="arena" aria-hidden="true"></div>
+    <div class="blog" id="blog" aria-hidden="true"></div>
     <div class="turnbar">
       <div class="turninfo">
         <span>Turn <b id="turnNo">1</b></span>
@@ -351,15 +426,18 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
       <div class="legacy">
         <div class="retire">
           <h3>Retire from the market</h3>
-          <p class="hint" style="margin:0">Start over with a fresh deck and keep Renown. Every Renown point you have ever earned adds 10% to all gold, and you can spend it on perks.</p>
+          <p class="hint" style="margin:0">Start over with a fresh deck and keep Renown. Every Renown point you have ever earned adds 10% to all gold. After you retire, the Guild shop opens so you can spend it before the next run.</p>
           <div>Run gold earned: <b class="num" id="runGold">0</b></div>
           <div class="gain" id="gain">+0 Renown</div>
           <small class="hint" id="gainHint" style="margin:0">Next point at 2,500 run gold.</small>
           <div><button class="btn go" id="retire" type="button">Retire</button></div>
         </div>
         <div class="perks">
-          <h3>Perks <span class="num" id="ren2" style="font-weight:400;font-size:14px;margin-left:8px;color:#c9b6ee"></span></h3>
-          <div id="perks"></div>
+          <h3>Guild shop</h3>
+          <p class="hint">Permanent upgrades, paid in Renown and in Medals dropped by bosses.</p>
+          <div class="balrow">Renown to spend <b class="num r" id="ren2">0</b><span class="sep"></span>Medals <b class="num m" id="med2">0</b></div>
+          <div><button class="btn go" id="openShop" type="button">Open the shop</button></div>
+          <div class="owned" id="owned"></div>
         </div>
       </div>
     </div>
@@ -374,6 +452,29 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
     <button class="btn warn" id="wipe" type="button">Erase progress</button>
     <span>Progress is saved in this browser.</span>
   </footer>
+</div>
+
+<div class="shop" id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+  <div class="shop-inner">
+    <header class="shop-head">
+      <div class="shop-keeper">
+        <div class="avatar" id="shopAvatar"></div>
+        <div class="bubble" id="shopBubble" role="status"><b>Bram · Quartermaster</b><span id="shopSay"></span></div>
+      </div>
+      <div class="shop-bal">
+        <div class="bal r"><small>Renown</small><b id="shopRen">0</b></div>
+        <div class="bal m"><small>Medals</small><b id="shopMed">0</b></div>
+      </div>
+    </header>
+    <div class="shop-note" id="shopNote" hidden></div>
+    <h2 id="shopTitle">Guild shop</h2>
+    <h3 class="shop-sec">Renown upgrades <small>Earned by retiring</small></h3>
+    <div class="shop-grid" id="shopRenGrid"></div>
+    <h3 class="shop-sec">Medal upgrades <small>Dropped by bosses</small></h3>
+    <p class="hint" id="shopMedEmpty" hidden>You have no Medals yet. Beat a boss, the fifth foe of a run, to earn your first.</p>
+    <div class="shop-grid" id="shopMedGrid"></div>
+    <footer class="shop-foot"><button class="btn go" id="shopGo" type="button">Start next run</button></footer>
+  </div>
 </div>
 
 <div class="cut" id="cut" hidden role="dialog" aria-label="Boss incoming">
@@ -476,6 +577,7 @@ const CAST = {
   aldric: { name: 'Sir Aldric', role: 'Knight', line: 'By oath, I strike harder.', p: { s: 0, h: '#6a6a72', o: '#5a6a8a', hat: 'helm', hc: '#aab2c0', x: ['sideburns'], m: 'flat', bg: '#d0d6e2' } },
   ember: { name: 'Ember', role: 'Fire mage', line: 'Stand back. A bit further. There.', p: { s: 1, h: '#c0541a', o: '#8a2a1a', hat: 'wizard', hc: '#9a2f1a', m: 'grin', bg: '#f0d4c2' } },
   orsin: { name: 'Prince Orsin', role: 'Merchant prince', line: 'Gold simply looks better on me.', p: { s: 2, h: '#2a1a10', o: '#5a2a7a', hat: 'crown', x: ['mustache', 'sideburns'], m: 'smile', bg: '#e6d6b4' } },
+  bram: { name: 'Bram', role: 'Quartermaster', line: 'Everything on these shelves is guild property. Handle it kindly.', p: { s: 1, h: '#4a3a2a', o: '#3a5a8a', hat: 'cap', hc: '#2f4a6a', x: ['mustache', 'glasses'], m: 'smile', bg: '#cfdcea' } },
   dot: { name: 'Dot', role: 'Tailor', line: 'Bigger pockets, bigger hands.', p: { s: 3, h: '#3a2012', o: '#5a8a6a', hat: 'bun', m: 'smile', bg: '#d6e3d0' } },
   jory: { name: 'Jory', role: 'Courier', line: 'Quick hands, quicker feet.', p: { s: 1, h: '#a8501f', o: '#3a7a9a', hat: 'cap', hc: '#2a5a7a', x: ['freckles'], m: 'grin', bg: '#cfe0e6' } },
   sable: { name: 'Sable', role: 'Broker', line: 'Friends pay less. Be my friend.', p: { s: 4, h: '#111', o: '#5a3a6a', hat: 'top', hc: '#2a1a35', x: ['glasses'], m: 'flat', bg: '#d9cfe3' } },
@@ -532,11 +634,23 @@ const BOSSES = [
   { name: 'Hoard Wyrm', role: 'Boss', title: 'Sleeper Beneath the Market', atk: 'Fire Breath', fx: 'fire', taunt: 'I have slept on a mountain of coin for a thousand years. Yours will do nicely.', weak: 'Boost', tough: 'Grow', p: { mon: 'dragon', bg: '#d9a08a' } }
 ];
 
-const PERKS = [
-  { id: 'hand', who: 'dot', name: 'Deeper Pockets', text: 'Deal 1 more card each turn.', max: 4, cost: (l) => 2 * Math.pow(2, l) },
-  { id: 'speed', who: 'jory', name: 'Quick Hands', text: 'Turns are 8% faster.', max: 10, cost: (l) => l + 1 },
-  { id: 'discount', who: 'sable', name: 'Friendly Terms', text: 'Cards cost 5% less.', max: 8, cost: (l) => l + 1 },
-  { id: 'pack', who: 'hettie', name: 'Head Start', text: 'Begin each run with 1 more Market Stall.', max: 5, cost: (l) => 2 * (l + 1) }
+const UPGRADES = [
+  { id: 'hand', cur: 'ren', who: 'dot', name: 'Deeper Pockets', text: 'Deal more cards each turn.', max: 4, cost: (l) => 2 * Math.pow(2, l), eff: (l) => (l ? '+' + l + ' card' + (l > 1 ? 's' : '') + ' per hand' : 'No bonus') },
+  { id: 'speed', cur: 'ren', who: 'jory', name: 'Quick Hands', text: 'Turns come around faster.', max: 10, cost: (l) => l + 1, eff: (l) => (l ? Math.round(100 - 100 * Math.pow(0.92, l)) + '% faster turns' : 'Normal speed') },
+  { id: 'discount', cur: 'ren', who: 'sable', name: 'Friendly Terms', text: 'Market cards cost less.', max: 8, cost: (l) => l + 1, eff: (l) => l * 5 + '% off cards' },
+  { id: 'pack', cur: 'ren', who: 'hettie', name: 'Head Start', text: 'Begin each run with extra Market Stalls.', max: 5, cost: (l) => 2 * (l + 1), eff: (l) => '+' + l + ' Market Stall' + (l === 1 ? '' : 's') },
+  { id: 'seed', cur: 'ren', who: 'orsin', name: 'Seed Money', text: 'Begin each run with more gold.', max: 6, cost: (l) => l + 1, eff: (l) => (12 + 75 * l) + ' starting gold' },
+  { id: 'trimcut', cur: 'ren', who: 'ines', name: 'Cleaner Cuts', text: 'Removing cards from the deck costs less.', max: 5, cost: (l) => l + 1, eff: (l) => l * 10 + '% off removals' },
+  { id: 'bounty', cur: 'ren', who: 'kael', name: 'Bounty Hunter', text: 'Beaten foes pay bigger bounties.', max: 6, cost: (l) => l + 1, eff: (l) => '+' + l * 15 + '% bounty' },
+  { id: 'recruit', cur: 'ren', who: 'nyx', name: 'Recruiter', text: 'Begin each run with extra Apprentices.', max: 3, cost: (l) => 2 * (l + 1), eff: (l) => '+' + l + ' Apprentice' + (l === 1 ? '' : 's') },
+  { id: 'weak', cur: 'med', who: 'quill', name: 'Weakness Expert', text: 'Hits on a foe’s weak type land harder.', max: 4, cost: (l) => l + 1, eff: (l) => 'Weak hits ×' + (1.5 + 0.1 * l).toFixed(1) },
+  { id: 'pierce', cur: 'med', who: 'aldric', name: 'Armor Piercing', text: 'Resisted hits lose less damage.', max: 4, cost: (l) => l + 1, eff: (l) => 'Resisted hits ×' + (0.6 + 0.08 * l).toFixed(2) },
+  { id: 'slayer', cur: 'med', who: 'rhea', name: 'Boss Slayer', text: 'Deal extra damage to bosses.', max: 5, cost: (l) => l + 1, eff: (l) => '+' + l * 10 + '% boss damage' },
+  { id: 'coinp', cur: 'med', who: 'mabel', name: 'Coin Polish', text: 'Coin cards make more gold.', max: 5, cost: (l) => l + 1, eff: (l) => '+' + l * 10 + '% Coin gold' },
+  { id: 'charm', cur: 'med', who: 'zora', name: 'Lucky Charm', text: 'Luck cards make more gold.', max: 5, cost: (l) => l + 1, eff: (l) => '+' + l * 10 + '% Luck gold' },
+  { id: 'rush', cur: 'med', who: 'ozzy', name: 'Boss Rush', text: 'Bosses show up more often, and they pay well.', max: 2, cost: (l) => 3 * (l + 1), eff: (l) => 'A boss every ' + (5 - l) + 'th foe' },
+  { id: 'away', cur: 'med', who: 'moss', name: 'Night Watch', text: 'Your deck keeps working longer while you are away.', max: 3, cost: (l) => l + 1, eff: (l) => (4 + 2 * l) + ' h offline limit' },
+  { id: 'dividend', cur: 'med', who: 'ashcroft', name: 'Renown Dividend', text: 'Retiring earns extra Renown.', max: 5, cost: (l) => 2 + l, eff: (l) => '+' + l * 10 + '% Renown' }
 ];
 
 /* ---------- state ---------- */
@@ -548,25 +662,27 @@ let deckDirty = true;
 let perksDirty = true;
 
 function blank() {
-  return { v: 1, gold: 0, run: 0, life: 0, best: 0, renown: 0, spent: 0, retires: 0, tip: 0, tipW: 0, kills: 0, runKills: 0, foe: null, turns: 0, turnsAll: 0,
+  return { v: 1, gold: 0, run: 0, life: 0, best: 0, renown: 0, spent: 0, medals: 0, medalsEver: 0, interlude: false, lastRun: 0, lastGain: 0, retires: 0, tip: 0, tipW: 0, kills: 0, runKills: 0, foe: null, turns: 0, turnsAll: 0,
     cards: {}, nextU: 1, draw: [], discard: [], bought: {}, trims: 0, t: 0, need: 4, skip: 0, ema: 0,
-    legacy: { hand: 0, speed: 0, discount: 0, pack: 0 }, saved: Date.now() };
+    legacy: { hand: 0, speed: 0, discount: 0, pack: 0, seed: 0, trimcut: 0, bounty: 0, recruit: 0, weak: 0, pierce: 0, slayer: 0, coinp: 0, charm: 0, rush: 0, away: 0, dividend: 0 }, saved: Date.now() };
 }
 const turnTime = () => Math.max(0.9, 4 * Math.pow(0.92, S.legacy.speed));
 const handSize = () => 5 + S.legacy.hand;
 const metaMult = () => 1 + 0.1 * S.renown;
 const deckSize = () => Object.keys(S.cards).length;
 const costOf = (d) => Math.ceil(d.cost * Math.pow(1.18, S.bought[d.id] || 0) * (1 - 0.05 * S.legacy.discount));
-const trimCost = () => Math.ceil(15 * Math.pow(1.45, S.trims));
-const renownGain = () => Math.floor(Math.sqrt(S.run / 2500));
+const trimCost = () => Math.ceil(15 * Math.pow(1.45, S.trims) * (1 - 0.1 * S.legacy.trimcut));
+const tagMult = (tag) => (tag === 'Coin' ? 1 + 0.1 * S.legacy.coinp : tag === 'Luck' ? 1 + 0.1 * S.legacy.charm : 1);
+const renownGain = () => Math.floor(Math.sqrt(S.run / 2500) * (1 + 0.1 * S.legacy.dividend));
 const renownFree = () => S.renown - S.spent;
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const addCard = (id, pile) => { const u = S.nextU++; S.cards[u] = { id, v: 0 }; pile.push(u); return u; };
 
 function newRun() {
-  S.gold = 12; S.run = 0; S.cards = {}; S.nextU = 1; S.draw = []; S.discard = []; S.bought = {}; S.trims = 0; S.skip = 0; S.ema = 0; S.turns = 0; S.foe = null; S.runKills = 0;
+  S.gold = 12 + 75 * S.legacy.seed; S.run = 0; S.cards = {}; S.nextU = 1; S.draw = []; S.discard = []; S.bought = {}; S.trims = 0; S.skip = 0; S.ema = 0; S.turns = 0; S.foe = null; S.runKills = 0;
   for (let i = 0; i < 5; i++) addCard('copper', S.draw);
   addCard('apprentice', S.draw);
+  for (let i = 0; i < S.legacy.recruit; i++) addCard('apprentice', S.draw);
   for (let i = 0; i < S.legacy.pack; i++) addCard('stall', S.draw);
   S.draw = shuffle(S.draw);
   S.need = 0; S.t = 0;
@@ -595,7 +711,7 @@ function drawOne() {
 }
 
 function spawnFoe(ref) {
-  const boss = (S.runKills + 1) % 5 === 0;
+  const boss = (S.runKills + 1) % Math.max(3, 5 - S.legacy.rush) === 0;
   const list = boss ? BOSSES : FOES;
   const max = Math.round(Math.max(10, ref) * (boss ? 18 : 6));
   let k = Math.floor(Math.random() * list.length);
@@ -617,7 +733,7 @@ function playTurn() {
     const inst = S.cards[hand[i]];
     lv[i] = inst.v || 0;
     x.i = i;
-    const g = DEF[inst.id].play(inst, x) || 0;
+    const g = (DEF[inst.id].play(inst, x) || 0) * tagMult(DEF[inst.id].tag);
     outs[i] = g; base += g;
   }
   const mult = x.mult * metaMult();
@@ -629,19 +745,21 @@ function playTurn() {
   S.ema = S.ema ? S.ema * 0.8 + total * 0.2 : total;
   if (!S.foe) spawnFoe(total);
   const fo = S.foe; const fd0 = foeDef(fo); const fx = [];
+  const fW = 1.5 + 0.1 * S.legacy.weak, fR = 0.6 + 0.08 * S.legacy.pierce, fB = fo.boss ? 1 + 0.1 * S.legacy.slayer : 1;
   const dmg = outs.map((o, i) => {
     const tag = DEF[S.cards[hand[i]].id].tag; let f = 1; fx[i] = '';
-    if (fd0.weak === tag) { f = 1.5; fx[i] = 'weak'; } else if (fd0.tough === tag) { f = 0.6; fx[i] = 'resist'; }
-    return (o * mult * x.dmgMult + (x.extra[i] || 0)) * f;
+    if (fd0.weak === tag) { f = fW; fx[i] = 'weak'; } else if (fd0.tough === tag) { f = fR; fx[i] = 'resist'; }
+    return (o * mult * x.dmgMult + (x.extra[i] || 0)) * f * fB;
   });
   const dealt = dmg.reduce((a, b) => a + b, 0);
   const hp0 = fo.hp; fo.hp -= dealt;
   const fight = { k: fo.k, boss: fo.boss, max: fo.max, hp0: hp0, hp1: Math.max(0, fo.hp), dmg: dmg, fx: fx, kill: null, next: null };
   if (fo.hp <= 0) {
-    const bounty = Math.round(fo.max * 0.2);
+    const bounty = Math.round(fo.max * 0.2 * (1 + 0.15 * S.legacy.bounty));
     S.gold += bounty; S.run += bounty; S.life += bounty; S.kills++; S.runKills++;
     if (S.run > S.best) S.best = S.run;
     fight.kill = { bounty: bounty };
+    if (fo.boss) { S.medals++; S.medalsEver++; fight.kill.medal = true; }
     spawnFoe(Math.max(total, S.ema));
     fight.next = { k: S.foe.k, boss: S.foe.boss, max: S.foe.max };
   }
@@ -671,16 +789,10 @@ function trim(id) {
   S.gold -= c; S.trims++;
   deckDirty = true; speak('odette', 'Lighter deck, sharper hand.', true); play('tick');
 }
-function buyPerk(id) {
-  const p = PERKS.find((q) => q.id === id); const l = S.legacy[id];
-  if (l >= p.max) return; const c = p.cost(l);
-  if (renownFree() < c) return;
-  S.spent += c; S.legacy[id]++; perksDirty = true; refreshMarket(); speak(p.who, CAST[p.who].line, true); play('buy');
-}
 function retire() {
   const g = renownGain(); if (g < 1) return;
-  S.renown += g; S.retires++;
-  newRun(); save(); say('Retired with ' + g + ' Renown. A fresh deck is waiting.'); speak('odette', 'A fresh start. The Guild remembers you.', true); play('kill', true);
+  S.lastRun = S.run; S.lastGain = g; S.renown += g; S.retires++; S.interlude = true;
+  save(); play('kill', true); openShop(true);
 }
 
 /* ---------- formatting ---------- */
@@ -763,6 +875,8 @@ const SFX = {
   buy: () => { tone('triangle', 1568, 1568, 0.09, 0.15); tone('triangle', 2093, 2093, 0.14, 0.13, 0.07); },
   clank: () => { tone('square', 320, 210, 0.07, 0.09); noise('highpass', 3000, 2500, 0.05, 0.12); tone('sine', 120, 70, 0.1, 0.25); },
   type: () => tone('square', 880, 880, 0.02, 0.025),
+  bell: () => { tone('sine', 1318, 1318, 1.0, 0.12); tone('sine', 1976, 1976, 0.8, 0.07, 0.04); tone('sine', 2637, 2637, 0.5, 0.04, 0.08); },
+  medal: () => { [1046, 1318, 1568, 2093].forEach((f, i) => tone('triangle', f, f, 0.18, 0.12, i * 0.07)); },
   roar: () => { tone('sawtooth', 90, 38, 0.8, 0.3); tone('sawtooth', 135, 57, 0.8, 0.14); noise('lowpass', 1400, 120, 0.7, 0.3); tone('sine', 60, 25, 0.7, 0.6, 0.05); },
   bossAtk: (k) => {
     if (k === 'cannon') { for (let i = 0; i < 5; i++) { tone('sine', 100, 34, 0.3, 0.5, 0.05 + i * 0.11); noise('lowpass', 1100, 100, 0.25, 0.3, 0.05 + i * 0.11); } }
@@ -841,8 +955,8 @@ function makeFoe(f, hp) {
   el.innerHTML = foeHTML(f); setHp(el, hp, f.max); return el;
 }
 function addFx(arena, el, ms) { arena.appendChild(el); setTimeout(() => el.remove(), ms); return el; }
-function popup(arena, x, y, text, cls) {
-  const e = document.createElement('div'); e.className = 'float' + (cls ? ' ' + cls : ''); e.textContent = text;
+function popup(arena, x, y, text, cls, color) {
+  const e = document.createElement('div'); e.className = 'float' + (cls ? ' ' + cls : ''); e.textContent = text; if (color) e.style.color = color;
   e.style.left = x + 'px'; e.style.top = y + 'px';
   anim(e, [{ transform: 'translate(-50%,0) scale(.7)', opacity: 0 }, { transform: 'translate(-50%,-8px) scale(1.15)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%,-30px) scale(1)', opacity: 1, offset: 0.65 }, { transform: 'translate(-50%,-44px) scale(1)', opacity: 0 }], { duration: cls === 'crit' ? 1100 : 850, easing: 'ease-out', fill: 'forwards' });
   addFx(arena, e, cls === 'crit' ? 1150 : 900);
@@ -854,9 +968,9 @@ function burst(arena, x, y, color, big) {
   anim(e, [{ transform: 'scale(.3) rotate(0deg)', opacity: 1 }, { transform: 'scale(1.2) rotate(35deg)', opacity: 1, offset: 0.4 }, { transform: 'scale(1.5) rotate(60deg)', opacity: 0 }], { duration: big ? 420 : 300, easing: 'ease-out', fill: 'forwards' });
   addFx(arena, e, 450);
 }
-function slash(arena, x, y) {
-  const e = document.createElement('div'); e.className = 'slash'; const a = -35 + (Math.random() * 40 - 20);
-  e.style.left = (x - 40) + 'px'; e.style.top = (y - 2) + 'px';
+function slash(arena, x, y, col, w) {
+  const e = document.createElement('div'); e.className = 'slash'; const a = -35 + (Math.random() * 40 - 20); const ww = w || 80; const cc = col || '#fff';
+  e.style.left = (x - ww / 2) + 'px'; e.style.top = (y - 2) + 'px'; e.style.width = ww + 'px'; e.style.background = 'linear-gradient(90deg, transparent, ' + cc + ' 35%, ' + cc + ' 65%, transparent)'; e.style.boxShadow = '0 0 10px ' + cc;
   anim(e, [{ transform: 'rotate(' + a + 'deg) scaleX(0)', opacity: 1 }, { transform: 'rotate(' + a + 'deg) scaleX(1)', opacity: 1, offset: 0.4 }, { transform: 'rotate(' + a + 'deg) scaleX(1)', opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
   addFx(arena, e, 300);
 }
@@ -874,6 +988,12 @@ function flashScreen(arena, color) {
   anim(e, [{ opacity: 0.5 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }); addFx(arena, e, 260);
 }
 
+const PROJ = { Coin: { cls: 'p-coin', size: 20, rot: 720 }, Draw: { cls: 'p-card', size: 15, h: 1.45, rot: 300 }, Grow: { cls: 'p-leaf', size: 18, rot: 540 }, Boost: { cls: 'p-bolt', size: 42, h: 0.18, rot: 0, aim: true }, Luck: { cls: 'p-star', size: 24, rot: 720 } };
+function logLine(text, cls) {
+  const b = $('blog'); if (!b) return;
+  const d = document.createElement('div'); d.className = 'ln ' + (cls || ''); d.textContent = text; b.appendChild(d);
+  while (b.children.length > 5) b.removeChild(b.firstChild);
+}
 function toggleBossUI(on) {
   const tb = document.querySelector('.table'); if (tb) tb.classList.toggle('bossmode', !!on);
   const tg = $('bossTag'); if (tg) tg.hidden = !on;
@@ -900,9 +1020,10 @@ function phaseUp(arena, ph) {
 }
 function fly(arena, from, to, o) {
   const e = document.createElement('div'); e.className = 'ptl ' + o.cls;
-  e.style.cssText = 'left:' + from.x + 'px;top:' + from.y + 'px;width:' + o.size + 'px;height:' + Math.round(o.size * (o.h || 1)) + 'px';
+  const hh = Math.round(o.size * (o.h || 1));
+  e.style.cssText = 'left:' + from.x + 'px;top:' + from.y + 'px;width:' + o.size + 'px;height:' + hh + 'px;margin:' + (-hh / 2) + 'px 0 0 ' + (-o.size / 2) + 'px';
   arena.appendChild(e);
-  anim(e, [{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 }, { transform: 'translate(' + (to.x - from.x) + 'px,' + (to.y - from.y) + 'px) rotate(' + (o.rot || 0) + 'deg)', opacity: o.fade ? 0 : 1 }], { duration: o.dur, delay: o.delay || 0, easing: 'ease-in', fill: 'both' });
+  anim(e, [{ transform: 'translate(0,0) rotate(' + (o.r0 || 0) + 'deg)', opacity: 1 }, { transform: 'translate(' + (to.x - from.x) + 'px,' + (to.y - from.y) + 'px) rotate(' + ((o.r0 || 0) + (o.rot || 0)) + 'deg)', opacity: o.fade ? 0 : 1 }], { duration: o.dur, delay: o.delay || 0, easing: 'ease-in', fill: 'both' });
   setTimeout(() => e.remove(), o.dur + (o.delay || 0) + 80);
 }
 function hurt(f, full) {
@@ -919,7 +1040,7 @@ function bossAttack(arena, foeEl, fighters, def, full) {
   const ph = arena.classList.contains('p3') ? 3 : arena.classList.contains('p2') ? 2 : 1;
   const lab = document.createElement('div'); lab.className = 'atkname'; lab.textContent = def.atk;
   anim(lab, [{ opacity: 0, transform: 'translateX(-16px)' }, { opacity: 1, transform: 'none', offset: 0.15 }, { opacity: 1, transform: 'none', offset: 0.75 }, { opacity: 0 }], { duration: 1100, fill: 'forwards' }); addFx(arena, lab, 1150);
-  play('bossAtk', def.fx);
+  play('bossAtk', def.fx); logLine(def.name + ' uses ' + def.atk + '!', 'foe');
   if (full) anim(foeEl, [{ transform: 'scale(1)' }, { transform: 'scale(1.1) translateX(-8px)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' });
   const pick = () => fr[Math.floor(Math.random() * fr.length)];
   if (def.fx === 'cannon') {
@@ -951,8 +1072,8 @@ function fireworks(arena) {
   const cols = ['#ffd24a', '#ff6b4a', '#3fc0b3', '#a98ae0', '#ffffff'];
   for (let i = 0; i < 7; i++) later(() => { const w = arena.clientWidth, h = arena.clientHeight; burst(arena, w * (0.12 + Math.random() * 0.76), h * (0.25 + Math.random() * 0.4), cols[i % cols.length], true); }, i * 140);
 }
-function lootCard(arena, gold) {
-  const e = document.createElement('div'); e.className = 'loot'; e.innerHTML = '<b>Boss defeated</b><span>Loot: +' + fmt(gold) + ' gold</span>';
+function lootCard(arena, gold, medal) {
+  const e = document.createElement('div'); e.className = 'loot'; e.innerHTML = '<b>Boss defeated</b><span>Loot: +' + fmt(gold) + ' gold</span>' + (medal ? '<span class="medal">+1 Medal</span>' : '');
   anim(e, [{ opacity: 0, transform: 'translate(-50%,14px) scale(.9)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: 0.15 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: 0.8 }, { opacity: 0, transform: 'translate(-50%,-8px)' }], { duration: 2400, fill: 'forwards' }); addFx(arena, e, 2450);
 }
 
@@ -962,8 +1083,8 @@ function renderArena(t) {
   const party = document.createElement('div'); party.className = 'party'; arena.appendChild(party);
   const fighters = []; const tags = [];
   if (t) {
-    t.ids.forEach((id) => {
-      const d = DEF[id]; const f = document.createElement('div'); tags.push(d.tag);
+    t.ids.forEach((id, idx) => {
+      const d = DEF[id]; const f = document.createElement('div'); tags.push(d.tag); f.style.setProperty('--i', idx);
       f.className = 'fighter t-' + d.tag; f.innerHTML = '<div class="pt">' + portrait(CAST[d.who].p) + '</div>';
       party.appendChild(f); fighters.push(f);
     });
@@ -982,8 +1103,11 @@ function renderArena(t) {
   if (isBoss) setBossBar(arena, { k: fi ? fi.k : S.foe.k, max: fi ? fi.max : S.foe.max }, fi ? fi.hp0 : S.foe.hp);
   toggleBossUI(isBoss);
   if (!fi) return;
+  const combo = document.createElement('div'); combo.className = 'combo'; combo.hidden = true; arena.appendChild(combo);
+  let nHit = 0, totDmg = 0; const foeName = foeDef(fi).name;
 
   const full = motion === 'full';
+  const IMP = full ? 240 : 170;
   const n = fi.dmg.length; const step = Math.min(150, 1300 / Math.max(n, 1));
   const hits = fi.dmg.filter((d) => d > 0); const avg = hits.length ? hits.reduce((a, b) => a + b, 0) / hits.length : 0;
   let hp = fi.hp0;
@@ -996,8 +1120,11 @@ function renderArena(t) {
         play('swing', pitch);
         if (full) {
           const a = fe.getBoundingClientRect(), b = portraitEl().getBoundingClientRect();
-          const dx = Math.max(0, b.left - a.right + 6); const dy = (b.top + b.height * 0.6) - (a.top + a.height / 2);
-          anim(fe, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + Math.max(-60, Math.min(60, dy)) + 'px) scale(1.18)', offset: 0.5 }, { transform: 'translate(0,0)' }], { duration: 340, easing: 'ease-out' });
+          const dx = Math.max(0, b.left - a.right + 6) * 0.45; const dy = ((b.top + b.height * 0.6) - (a.top + a.height / 2)) * 0.4;
+          anim(fe, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + Math.max(-40, Math.min(40, dy)) + 'px) scale(1.2)', offset: 0.4 }, { transform: 'translate(0,0)' }], { duration: 340, easing: 'ease-out' });
+          const r0 = ar(); const pr = PROJ[tag] || PROJ.Coin;
+          const from = { x: a.left - r0.left + a.width * 0.8, y: a.top - r0.top + a.height * 0.5 }, to = { x: b.left - r0.left + b.width * 0.5, y: b.top - r0.top + b.height * 0.55 };
+          fly(arena, from, to, { cls: pr.cls, size: pr.size, h: pr.h, dur: 210, rot: pr.rot, r0: pr.aim ? Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI : 0 });
         } else {
           anim(fe, [{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 300 });
         }
@@ -1011,23 +1138,26 @@ function renderArena(t) {
         const b = portraitEl().getBoundingClientRect(), r = ar();
         const cx = b.left - r.left + b.width * (0.35 + Math.random() * 0.3), cy = b.top - r.top + b.height * (0.3 + Math.random() * 0.4);
         burst(arena, cx, cy, kind === 'resist' ? '#9aa4b2' : SUITC[tag], crit || kind === 'weak'); slash(arena, cx, cy);
-        popup(arena, b.left - r.left - 6 - (i % 3) * 30, b.top - r.top + 6 + (i % 3) * 16, (crit ? 'CRIT -' : '-') + fmt(dmg) + (kind === 'weak' ? '!' : ''), crit ? 'crit' : kind);
+        nHit++; totDmg += dmg; combo.hidden = false; combo.innerHTML = '<b>' + nHit + '</b> hit' + (nHit > 1 ? 's' : '') + ' <span>' + fmt(totDmg) + ' dmg</span>';
+        anim(combo, [{ transform: 'translateX(-50%) scale(1.3)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 170 });
+        logLine(CAST[DEF[t.ids[i]].who].name + ' hits ' + foeName + ' for ' + fmt(dmg) + (kind === 'weak' ? ' (weak!)' : kind === 'resist' ? ' (resisted)' : crit ? ' CRIT!' : ''), kind || (crit ? 'crit' : ''));
+        popup(arena, b.left - r.left - 6 - (i % 3) * 30, b.top - r.top + 6 + (i % 3) * 16, (crit ? 'CRIT -' : '-') + fmt(dmg) + (kind === 'weak' ? '!' : ''), crit ? 'crit' : kind, (!crit && !kind) ? SUITC[tag] : '');
         anim(portraitEl(), full ? [{ transform: 'translateX(0)', filter: 'brightness(2.4) saturate(.4)' }, { transform: 'translateX(7px)', filter: 'brightness(1.6)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }] : [{ filter: 'brightness(2.4) saturate(.4)' }, { filter: 'brightness(1)' }], { duration: 220 });
         shakeArena(arena, crit ? 6 : 2.5, crit ? 280 : 150);
         if (kind === 'resist') play('clank'); else play('hit', pitch, crit || kind === 'weak');
-      }, t0 + 170);
+      }, t0 + IMP);
     } else {
       later(() => {
-        fe.classList.add('buff'); play('buff');
+        fe.classList.add('buff'); play('buff'); logLine(CAST[DEF[t.ids[i]].who].name + ' powers up the turn', 'buff');
         anim(fe, [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(' + (full ? -12 : 0) + 'px) scale(1.2)' }, { transform: 'translateY(0) scale(1)' }], { duration: 360 });
       }, t0);
     }
   });
-  const end = 90 + n * step + 380;
+  const end = 90 + n * step + (full ? 480 : 380);
   if (fi.kill) {
     later(() => {
       const b = portraitEl().getBoundingClientRect(), r = ar();
-      play('kill', fi.boss);
+      play('kill', fi.boss); logLine(foeName + ' is defeated! +' + fmt(fi.kill.bounty) + ' gold', 'kill');
       anim(portraitEl(), full ? [{ transform: 'none', opacity: 1 }, { transform: 'rotate(16deg) translateY(34px)', opacity: 0 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
       for (let c = 0; c < (fi.boss ? 22 : 12); c++) {
         const co = document.createElement('div'); co.className = 'coin';
@@ -1039,7 +1169,7 @@ function renderArena(t) {
       shakeArena(arena, fi.boss ? 9 : 6, 360);
       banner(arena, fi.boss ? 'BOSS DOWN!' : 'DEFEATED!', fi.boss ? 'boss' : '');
       popup(arena, b.left - r.left + b.width / 2 - 20, b.top - r.top + 40, '+' + fmt(fi.kill.bounty) + ' bounty', 'bounty');
-      if (fi.boss) { fireworks(arena); lootCard(arena, fi.kill.bounty); }
+      if (fi.boss) { fireworks(arena); lootCard(arena, fi.kill.bounty, fi.kill.medal); if (fi.kill.medal) play('medal'); }
     }, end);
     later(() => {
       const nf = makeFoe(fi.next, fi.next.max);
@@ -1055,7 +1185,7 @@ function renderArena(t) {
       if (fi.boss) { bossAttack(arena, foeEl, fighters, BOSSES[fi.k], full); return; }
       const live = fighters[Math.floor(Math.random() * fighters.length)];
       if (!live) return;
-      play('foeSwing');
+      play('foeSwing'); logLine(foeName + ' strikes back!', 'foe');
       if (full) {
         const a = live.getBoundingClientRect(), b = portraitEl().getBoundingClientRect();
         const dx = Math.min(0, a.right - b.left - 4);
@@ -1065,7 +1195,7 @@ function renderArena(t) {
         if (!live.isConnected) return;
         play('hurt'); live.classList.add('hurt');
         const r = ar(), a = live.getBoundingClientRect();
-        burst(arena, a.left - r.left + a.width / 2, a.top - r.top + a.height / 2, '#ff6b4a', false);
+        burst(arena, a.left - r.left + a.width / 2, a.top - r.top + a.height / 2, '#ff6b4a', true); slash(arena, a.left - r.left + a.width / 2, a.top - r.top + a.height / 2, '#ff5a3a', 130);
         anim(live, full ? [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }] : [{ opacity: 1 }, { opacity: .5 }, { opacity: 1 }], { duration: 260 });
         setTimeout(() => live.classList.remove('hurt'), 280);
       }, full ? 190 : 60);
@@ -1129,17 +1259,69 @@ function refreshDeckButtons() {
   $('deck').querySelectorAll('button[data-trim]').forEach((b) => { b.disabled = lock || S.gold < tc; });
 }
 
-function renderPerks() {
-  const root = $('perks'); root.textContent = '';
-  PERKS.forEach((p) => {
-    const l = S.legacy[p.id]; const row = document.createElement('div'); row.className = 'perk';
-    const maxed = l >= p.max; const c = maxed ? 0 : p.cost(l);
-    const w = CAST[p.who]; row.innerHTML = '<div class="pwho"><span class="g">' + portrait(w.p) + '</span><div><b>' + p.name + ' <span class="by">' + w.name + ', ' + w.role + '</span></b><small>' + p.text + ' <span class="lv">Level ' + l + ' of ' + p.max + '</span></small></div></div>';
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.dataset.perk = p.id; btn.dataset.cost = c;
-    btn.textContent = maxed ? 'Maxed' : c + ' Renown'; btn.disabled = maxed || renownFree() < c;
-    btn.addEventListener('click', () => buyPerk(p.id));
-    row.appendChild(btn); root.appendChild(row);
+function renderOwned() {
+  const root = $('owned'); root.textContent = '';
+  const mine = UPGRADES.filter((u) => (S.legacy[u.id] || 0) > 0);
+  if (!mine.length) { root.innerHTML = '<p class="hint" style="margin:0">No upgrades yet. Your first Renown or Medal buys one.</p>'; return; }
+  mine.forEach((u) => { const c = document.createElement('span'); c.className = 'ochip ' + u.cur; c.textContent = u.name + ' ' + S.legacy[u.id] + '/' + u.max; root.appendChild(c); });
+}
+
+/* ---------- guild shop ---------- */
+let shopOpen = false, hold = false, shopFrom = false, shopPrevFocus = null;
+const upLvl = (u) => S.legacy[u.id] || 0;
+const upCost = (u) => u.cost(upLvl(u));
+const upBal = (u) => (u.cur === 'ren' ? renownFree() : S.medals);
+const ICON_REN = '<svg class="cur" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 1 L18 8 L10 19 L2 8Z" fill="#c9b6ee" stroke="#8a6ad0" stroke-width="1.2"/></svg>';
+const ICON_MED = '<svg class="cur" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#e8b84f" stroke="#a97a22" stroke-width="1.4"/><path d="M10 4.5 L11.6 8.3 L15.6 8.6 L12.5 11.2 L13.5 15 L10 12.9 L6.5 15 L7.5 11.2 L4.4 8.6 L8.4 8.3Z" fill="#a97a22"/></svg>';
+function shopSay(msg) { $('shopSay').textContent = msg; const b = $('shopBubble'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+function upCardHTML(u) {
+  const l = upLvl(u), maxed = l >= u.max, w = CAST[u.who], c = maxed ? 0 : upCost(u);
+  let pips = ''; for (let i = 0; i < u.max; i++) pips += '<i class="' + (i < l ? 'on' : '') + '"></i>';
+  const ok = !maxed && upBal(u) >= c;
+  return '<div class="g">' + portrait(w.p) + '</div><div class="ub"><b>' + u.name + '</b><small>' + w.name + ', ' + w.role + '</small><p>' + u.text + '</p><div class="eff">' + u.eff(l) + (maxed ? '' : ' <span class="arr">→</span> <em>' + u.eff(l + 1) + '</em>') + '</div><div class="pips" aria-label="Level ' + l + ' of ' + u.max + '">' + pips + '</div></div>'
+    + '<button type="button" class="btn buyup ' + u.cur + (ok ? ' ok' : '') + '" data-up="' + u.id + '"' + (maxed ? ' disabled' : '') + ' aria-label="' + (maxed ? u.name + ', fully upgraded' : 'Buy ' + u.name + ' for ' + c + (u.cur === 'ren' ? ' Renown' : ' Medals')) + '">' + (maxed ? 'Maxed' : (u.cur === 'ren' ? ICON_REN : ICON_MED) + '<span>' + c + '</span>') + '</button>';
+}
+function renderShop() {
+  $('shopRen').textContent = String(renownFree()); $('shopMed').textContent = String(S.medals);
+  const ren = $('shopRenGrid'), med = $('shopMedGrid'); ren.textContent = ''; med.textContent = '';
+  UPGRADES.forEach((u) => {
+    const a = document.createElement('article'); a.className = 'up ' + u.cur; a.dataset.id = u.id; a.innerHTML = upCardHTML(u);
+    (u.cur === 'ren' ? ren : med).appendChild(a);
   });
+  $('shopNote').hidden = !shopFrom;
+  if (shopFrom) $('shopNote').innerHTML = '<b>Run complete.</b> You earned ' + fmtInt(S.lastRun) + ' gold and retired with <b class="r">+' + S.lastGain + ' Renown</b>.';
+  $('shopGo').textContent = shopFrom ? 'Start next run' : 'Back to the game';
+  $('shopMedEmpty').hidden = S.medalsEver > 0 || S.medals > 0;
+}
+function openShop(fromRetire) {
+  if (cutActive) return;
+  shopFrom = !!fromRetire; shopOpen = true; hold = true; shopPrevFocus = document.activeElement;
+  const k = CAST.bram; $('shopAvatar').innerHTML = portrait(k.p);
+  $('shop').hidden = false; renderShop(); play('bell');
+  shopSay(shopFrom ? 'A good run! The Guild is grateful. Spend your Renown, then we will open the doors again.' : 'Welcome to the Guild shop. Everything here lasts through every run.');
+  setTimeout(() => { const g = $('shopGo'); if (g && g.focus) { try { g.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } }, 50);
+}
+function closeShop() {
+  shopOpen = false; hold = false; $('shop').hidden = true;
+  try { if (shopPrevFocus && shopPrevFocus.focus) shopPrevFocus.focus(); } catch (e) { /* ignore */ }
+}
+function startNextRun() {
+  S.interlude = false; newRun(); save(); closeShop();
+  say('A fresh deck is waiting.'); speak('odette', 'A fresh start. The Guild remembers you.', true);
+}
+function buyUpgrade(id) {
+  const u = UPGRADES.find((q) => q.id === id); if (!u) return false;
+  const l = upLvl(u);
+  if (l >= u.max) { shopSay('That one is fully stocked. Nothing left to give you.'); return false; }
+  const c = upCost(u);
+  if (upBal(u) < c) { play('clank'); shopSay(u.cur === 'ren' ? 'Come back with more Renown.' : 'You need more Medals. Bosses drop them.'); return false; }
+  if (u.cur === 'ren') S.spent += c; else S.medals -= c;
+  S.legacy[id] = l + 1; perksDirty = true; refreshMarket(); save();
+  renderShop(); play('buy'); shopSay(CAST[u.who].line);
+  const card = document.querySelector('.up[data-id="' + id + '"]');
+  if (card) { card.classList.add('bought'); setTimeout(() => card.classList.remove('bought'), 700); }
+  const bal = $(u.cur === 'ren' ? 'shopRen' : 'shopMed'); bal.classList.remove('bump'); void bal.offsetWidth; bal.classList.add('bump');
+  return true;
 }
 
 let spokeAt = 0;
@@ -1176,6 +1358,7 @@ function hud() {
   const tt = Math.max(0.8, S.need || turnTime());
   $('gps').textContent = fmt(S.ema / tt);
   $('renown').textContent = String(S.renown);
+  $('medals').textContent = String(S.medals); $('medStat').hidden = !(S.medals > 0 || S.medalsEver > 0);
   $('turnNo').textContent = String(S.turns + (S.turns === 0 ? 1 : 0));
   $('deckN').textContent = String(deckSize());
   $('drawN').textContent = String(S.draw.length);
@@ -1190,10 +1373,10 @@ function hud() {
   $('legBadge').textContent = g > 0 ? '+' + g : (renownFree() > 0 ? String(renownFree()) : '');
   $('runGold').textContent = fmtInt(S.run);
   $('gain').textContent = '+' + g + ' Renown';
-  const nxt = 2500 * Math.pow(g + 1, 2);
+  const nxt = 2500 * Math.pow((g + 1) / (1 + 0.1 * S.legacy.dividend), 2);
   $('gainHint').textContent = 'Next point at ' + fmtInt(nxt) + ' run gold.';
   $('retire').disabled = g < 1;
-  $('ren2').textContent = renownFree() + ' Renown to spend';
+  $('ren2').textContent = String(renownFree()); $('med2').textContent = String(S.medals);
 }
 
 /* ---------- loop ---------- */
@@ -1203,14 +1386,14 @@ function advance(dt) {
     S.t -= S.need;
     const prev = S.ema;
     lastTurn = playTurn(); setNeed(); handDirty = true;
-    if (lastTurn.fight.kill) { const fd = foeDef(lastTurn.fight); speak('odette', fd.name + (lastTurn.fight.boss ? ' falls! The whole market cheers. +' : ' is down. +') + fmt(lastTurn.fight.kill.bounty) + ' gold bounty.', lastTurn.fight.boss); }
+    if (lastTurn.fight.kill) { const fd = foeDef(lastTurn.fight); speak('odette', fd.name + (lastTurn.fight.boss ? ' falls! The whole market cheers. A Medal for the shop, and +' : ' is down. +') + fmt(lastTurn.fight.kill.bounty) + ' gold bounty.', lastTurn.fight.boss); }
     else if (lastTurn.ids.indexOf('charter') >= 0 && Math.random() < 0.3) speak('vance', "The Guild's cut lifts the whole table.");
     else if (S.turns > 6 && lastTurn.total > prev * 1.8) speak('odette', 'What a hand! +' + fmt(lastTurn.total) + ' gold.');
   }
   if (S.t > S.need) S.t = 0;
 }
 function offline(sec) {
-  sec = Math.min(sec, 4 * 3600);
+  sec = Math.min(sec, (4 + 2 * S.legacy.away) * 3600);
   const tt = turnTime(); const n = Math.floor(sec / tt);
   if (n < 1) return;
   const g0 = S.run; const sim = Math.min(n, 3000);
@@ -1226,26 +1409,26 @@ function offline(sec) {
 let last = performance.now(); let saveT = 0;
 function frame(now) {
   let dt = (now - last) / 1000; last = now;
-  if (paused) dt = 0;
+  if (paused || hold) dt = 0;
   if (dt > 2) { offline(dt); dt = 0; }
   advance(Math.min(dt, 0.5));
   if (handDirty) { renderHand(); renderArena(lastTurn); handDirty = false; }
   if (deckDirty) { renderDeck(); deckDirty = false; }
-  if (perksDirty) { renderPerks(); perksDirty = false; }
+  if (perksDirty) { renderOwned(); perksDirty = false; }
   hud();
   saveT += dt; hudTick += dt;
   if (hudTick > 0.2) {
     hudTick = 0; refreshMarket(); refreshDeckButtons(); tips();
-    document.querySelectorAll('button[data-perk]').forEach((b) => { const c = Number(b.dataset.cost); if (c) b.disabled = renownFree() < c; });
   }
   if (saveT > 5) { saveT = 0; save(); }
   requestAnimationFrame(frame);
 }
 
 /* ---------- wiring ---------- */
-function hustle() { if (paused) return; S.t += 0.4; play('tick'); }
+function hustle() { if (paused || hold) return; S.t += 0.4; play('tick'); }
 $('hustle').addEventListener('click', hustle);
 document.addEventListener('keydown', (e) => {
+  if (shopOpen) { if (e.code === 'Escape' && !shopFrom) closeShop(); return; }
   if (e.code === 'Space' && !/^(INPUT|TEXTAREA|BUTTON)$/.test(document.activeElement.tagName)) { e.preventDefault(); hustle(); }
 });
 ['market', 'deck', 'legacy'].forEach((k) => {
@@ -1268,7 +1451,7 @@ $('import').addEventListener('click', () => {
   try {
     const o = load(decodeURIComponent(escape(atob($('importBox').value.trim()))));
     if (!o) throw new Error('bad');
-    S = o; setNeed(); lastTurn = null; handDirty = deckDirty = perksDirty = true; marketBuilt = false; save(); say('Save loaded.');
+    S = o; setNeed(); lastTurn = null; handDirty = deckDirty = perksDirty = true; marketBuilt = false; save(); say('Save loaded.'); if (S.interlude) openShop(true);
   } catch (e) { say('That does not look like a Deckmonger save.'); }
 });
 let wipeArmed = 0;
@@ -1277,6 +1460,10 @@ $('wipe').addEventListener('click', () => {
   wipeArmed = 0; $('wipe').textContent = 'Erase progress';
   S = blank(); newRun(); marketBuilt = false; save(); say('Progress erased.');
 });
+$('shopBtn').addEventListener('click', () => openShop(false));
+$('openShop').addEventListener('click', () => openShop(false));
+$('shopGo').addEventListener('click', () => { if (shopFrom) startNextRun(); else closeShop(); });
+$('shop').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[data-up]'); if (b) buyUpgrade(b.getAttribute('data-up')); });
 const SND_ON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const SND_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 function drawSnd() { const b = $('snd'); b.innerHTML = soundOn ? SND_ON : SND_OFF; b.setAttribute('aria-pressed', String(soundOn)); b.setAttribute('aria-label', soundOn ? 'Sound effects on' : 'Sound effects off'); b.title = soundOn ? 'Sound effects on (click anywhere once to start audio)' : 'Sound effects off'; }
@@ -1297,12 +1484,13 @@ window.addEventListener('pagehide', save);
   else {
     setNeed();
     const away = (Date.now() - (S.saved || Date.now())) / 1000; away0 = away;
-    if (away > 30) offline(away);
+    if (away > 30 && !S.interlude) offline(away);
     S.t = 0; S.need = 0.4;
   }
   speak('odette', away0 > 30 ? 'Welcome back to the market.' : 'Welcome to the market! Your deck plays itself every turn, and the gold it makes also hurts whoever turns up to rob us. Spend it on more cards.', true);
-  refreshMarket();
-  window.deckmonger = { bossIntro, BOSSES, FOES, BOSSES, foeArt, CAST, portrait, play, unlockAudio, getAC: () => AC, setMotion: (m) => { motion = m; }, renderArena, get S() { return S; }, playTurn, buy, trim, advance, offline, retire, DEFS, costOf, renownGain, newRun, blank, setS: (s) => { S = s; } };
+  refreshMarket(); renderOwned();
+  if (S.interlude) openShop(true);
+  window.deckmonger = { UPGRADES, openShop, closeShop, buyUpgrade, startNextRun, renownFree, bossIntro, BOSSES, FOES, BOSSES, foeArt, CAST, portrait, play, unlockAudio, getAC: () => AC, setMotion: (m) => { motion = m; }, renderArena, get S() { return S; }, playTurn, buy, trim, advance, offline, retire, DEFS, costOf, renownGain, newRun, blank, setS: (s) => { S = s; } };
   last = performance.now();
   requestAnimationFrame(frame);
 })();
