@@ -71,6 +71,31 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .bubble.pop { animation: pop .28s ease-out; }
 @keyframes pop { from { transform: translateY(5px); opacity: .35; } to { transform: none; opacity: 1; } }
 
+/* battle */
+.arena { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; min-height: 178px; padding: 12px 14px 16px; border-radius: 14px; border: 1px solid var(--felt-line); background: linear-gradient(180deg, #1b3d31 0%, #12291f 62%, #0b1c16 62%, #0b1c16 100%); overflow: hidden; }
+.party { display: flex; flex-wrap: wrap; gap: 8px 6px; align-items: flex-end; align-content: flex-end; flex: 1; min-width: 0; position: relative; z-index: 2; }
+.fighter { width: 48px; flex: none; position: relative; --suit: var(--coin); }
+.fighter.t-Draw { --suit: var(--draw); } .fighter.t-Grow { --suit: var(--grow); } .fighter.t-Boost { --suit: var(--mult); } .fighter.t-Luck { --suit: var(--luck); }
+.fighter .pt { width: 48px; height: 48px; border-radius: 11px; overflow: hidden; box-shadow: 0 0 0 2px var(--suit), 0 4px 6px #0008; background: #d9cfae; }
+.fighter .pt svg, .foe .pt svg { display: block; width: 100%; height: 100%; }
+.fighter.ghost .pt { box-shadow: 0 0 0 2px var(--felt-line); opacity: .55; }
+.fighter.hurt .pt { filter: brightness(1.5) saturate(.4) sepia(1) hue-rotate(-30deg); }
+.fighter.buff::after { content: ""; position: absolute; inset: -5px; border-radius: 14px; border: 2px solid var(--brass); animation: ring .6s ease-out both; }
+@keyframes ring { from { opacity: 1; transform: scale(.85); } to { opacity: 0; transform: scale(1.35); } }
+.foe { position: relative; z-index: 2; flex: none; width: 150px; text-align: center; display: flex; flex-direction: column; gap: 5px; align-items: center; }
+.foe .pt { width: 92px; height: 92px; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 3px #b4452c, 0 6px 10px #0009; background: #d9b4a8; }
+.foe.boss .pt { width: 112px; height: 112px; box-shadow: 0 0 0 3px var(--brass), 0 0 22px #dfaa4766, 0 6px 10px #0009; }
+.foe .nm { font: 700 13px/1.15 var(--font-display); }
+.foe .nm small { display: block; font: 500 11px var(--font-body); color: var(--text-dim); }
+.hpbar { width: 100%; height: 10px; background: #0b1c16; border-radius: 99px; overflow: hidden; border: 1px solid #6b2a1f; }
+.hpbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #b4452c, #e8704d); transition: width .18s ease-out; }
+.hptxt { font: 500 11px var(--font-mono); color: var(--text-dim); }
+.float { position: absolute; z-index: 6; pointer-events: none; font: 700 19px/1 var(--font-mono); color: #ffd27a; text-shadow: 0 1px 3px #000c; white-space: nowrap; }
+.float.bounty { color: var(--good); font-size: 22px; }
+.coin { position: absolute; z-index: 5; width: 9px; height: 9px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 1.5px var(--brass-deep); pointer-events: none; }
+.spark { position: absolute; z-index: 5; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; background: radial-gradient(circle, #fff 0 18%, #ffd27a 20% 40%, transparent 62%); border-radius: 50%; }
+@media (max-width: 520px) { .arena { gap: 8px; padding: 10px 10px 14px; min-height: 160px; } .foe { width: 108px; } .foe .pt { width: 72px; height: 72px; } .foe.boss .pt { width: 88px; height: 88px; } .fighter, .fighter .pt { width: 38px; } .fighter .pt { height: 38px; } }
+
 /* table */
 .table { background: linear-gradient(180deg, var(--felt-hi), #12291f); border: 1px solid var(--felt-line); border-radius: 18px; padding: 16px; box-shadow: inset 0 0 0 5px #0f241d, inset 0 0 0 6px var(--felt-line); display: flex; flex-direction: column; gap: 14px; }
 .turnbar { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; }
@@ -191,6 +216,7 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 
   <section class="table" aria-label="Table">
     <div class="stage"><div class="avatar" id="avatar"></div><div class="bubble" id="bubble" role="status"><b id="bwho"></b><span id="btext"></span></div></div>
+    <div class="arena" id="arena" aria-hidden="true"></div>
     <div class="turnbar">
       <div class="turninfo">
         <span>Turn <b id="turnNo">1</b></span>
@@ -198,6 +224,7 @@ button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
         <span>Draw pile <b id="drawN">6</b></span>
         <span>Discard <b id="discN">0</b></span>
         <span>Gold bonus <b id="bonus">×1.0</b></span>
+        <span>Foes beaten <b id="kills">0</b></span>
       </div>
       <button class="hustle" id="hustle" type="button" aria-label="Hustle: speed up the current turn">Hustle<small>space</small></button>
       <div class="bar" role="progressbar" aria-label="Turn progress" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
@@ -267,12 +294,13 @@ function portrait(p) {
   if (has('longbeard')) s += '<path d="M20 32 Q18 56 32 63 Q46 56 44 32 Q38 41 32 41 Q26 41 20 32Z" fill="' + hair + '"/>';
   if (has('beard')) s += '<path d="M20 32 Q20 49 32 50 Q44 49 44 32 Q38 40 32 40 Q26 40 20 32Z" fill="' + hair + '"/>';
   if (has('sideburns')) s += '<rect x="19.5" y="28" width="3" height="10" rx="1.5" fill="' + hair + '"/><rect x="41.5" y="28" width="3" height="10" rx="1.5" fill="' + hair + '"/>';
-  s += '<path d="M23.5 26 L29 25.4 M35 25.4 L40.5 26" stroke="' + hair + '" stroke-width="1.5" stroke-linecap="round"/>';
+  s += p.b === 'angry' ? '<path d="M22.5 24 L29.5 27.2 M41.5 24 L34.5 27.2" stroke="' + hair + '" stroke-width="2" stroke-linecap="round"/>' : '<path d="M23.5 26 L29 25.4 M35 25.4 L40.5 26" stroke="' + hair + '" stroke-width="1.5" stroke-linecap="round"/>';
   if (p.e === 's') s += '<path d="M24.5 30 H28.5 M35.5 30 H39.5" stroke="#2a2417" stroke-width="1.9" stroke-linecap="round"/>';
   else s += '<circle cx="26.5" cy="30" r="1.8" fill="#2a2417"/><circle cx="37.5" cy="30" r="1.8" fill="#2a2417"/>';
   if (has('freckles')) s += '<g fill="#8a4a2a" opacity=".55"><circle cx="25" cy="34" r=".8"/><circle cx="28" cy="35" r=".8"/><circle cx="36" cy="35" r=".8"/><circle cx="39" cy="34" r=".8"/></g>';
   const m = p.m || 'smile';
   if (m === 'grin') s += '<path d="M27.5 37.5 Q32 44 36.5 37.5Z" fill="#7a2a2a"/>';
+  else if (m === 'frown') s += '<path d="M28 40.5 Q32 37 36 40.5" stroke="#7a3a2a" stroke-width="1.9" fill="none" stroke-linecap="round"/>';
   else if (m === 'flat') s += '<path d="M29 39 H35" stroke="#7a3a2a" stroke-width="1.7" stroke-linecap="round"/>';
   else s += '<path d="M28 38.5 Q32 41.5 36 38.5" stroke="#7a3a2a" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
   if (has('mustache')) s += '<path d="M25 35.5 Q28.5 32.5 32 35 Q35.5 32.5 39 35.5 Q35.5 37.5 32 36.5 Q28.5 37.5 25 35.5Z" fill="' + hair + '"/>';
@@ -339,6 +367,20 @@ const DEFS = [
 ];
 const DEF = Object.fromEntries(DEFS.map((d) => [d.id, d]));
 
+const FOES = [
+  { name: 'Bandit', role: 'Highwayman', p: { s: 2, h: '#1a1410', o: '#3a3a3a', hat: 'hood', hc: '#4a3a30', x: ['patch'], m: 'frown', b: 'angry', bg: '#d9b4a8' } },
+  { name: 'Tax Collector', role: 'Ledger of Doom', p: { s: 0, h: '#6a6a6a', o: '#2a2a33', hat: 'top', hc: '#1a1a22', x: ['glasses', 'mustache'], m: 'frown', b: 'angry', bg: '#d9b4a8' } },
+  { name: 'Pirate', role: 'Dockside menace', p: { s: 3, h: '#2a1a10', o: '#8a2a2a', hat: 'tricorn', hc: '#1f1f2a', x: ['beard'], m: 'grin', b: 'angry', bg: '#d9b4a8' } },
+  { name: 'Smuggler', role: 'Back-alley dealer', p: { s: 1, h: '#3a2a20', o: '#4a4a2a', hat: 'cap', hc: '#2a2a2a', x: ['mustache'], m: 'frown', b: 'angry', bg: '#d9b4a8' } },
+  { name: 'Cutpurse', role: 'Quick fingers', p: { s: 4, h: '#150f0f', o: '#5a2a4a', hat: 'scarf', hc: '#6a1f1f', m: 'grin', b: 'angry', bg: '#d9b4a8' } },
+  { name: 'Rival Trader', role: 'Stall-wrecker', p: { s: 2, h: '#5a3a1a', o: '#2f4a6a', hat: 'plume', hc: '#6a2a2a', x: ['sideburns'], m: 'frown', b: 'angry', bg: '#d9b4a8' } }
+];
+const BOSSES = [
+  { name: 'Captain Blackpurse', role: 'Boss', p: { s: 3, h: '#1a1a1a', o: '#5a1a1a', hat: 'tricorn', hc: '#121218', x: ['longbeard', 'patch'], m: 'grin', b: 'angry', bg: '#d99a8a' } },
+  { name: 'The Collector General', role: 'Boss', p: { s: 0, h: '#8a8a8a', o: '#3a1a22', hat: 'top', hc: '#120a0e', x: ['monocle', 'sideburns'], m: 'frown', b: 'angry', bg: '#d99a8a' } },
+  { name: 'Mother Rot', role: 'Boss', p: { s: 0, h: '#c9c9b0', o: '#2a3a2a', hat: 'wizard', hc: '#1f2f1f', x: ['longbeard'], m: 'frown', b: 'angry', bg: '#d99a8a' } }
+];
+
 const PERKS = [
   { id: 'hand', who: 'dot', name: 'Deeper Pockets', text: 'Deal 1 more card each turn.', max: 4, cost: (l) => 2 * Math.pow(2, l) },
   { id: 'speed', who: 'jory', name: 'Quick Hands', text: 'Turns are 8% faster.', max: 10, cost: (l) => l + 1 },
@@ -355,7 +397,7 @@ let deckDirty = true;
 let perksDirty = true;
 
 function blank() {
-  return { v: 1, gold: 0, run: 0, life: 0, best: 0, renown: 0, spent: 0, retires: 0, tip: 0, turns: 0, turnsAll: 0,
+  return { v: 1, gold: 0, run: 0, life: 0, best: 0, renown: 0, spent: 0, retires: 0, tip: 0, kills: 0, runKills: 0, foe: null, turns: 0, turnsAll: 0,
     cards: {}, nextU: 1, draw: [], discard: [], bought: {}, trims: 0, t: 0, need: 4, skip: 0, ema: 0,
     legacy: { hand: 0, speed: 0, discount: 0, pack: 0 }, saved: Date.now() };
 }
@@ -371,7 +413,7 @@ const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) {
 const addCard = (id, pile) => { const u = S.nextU++; S.cards[u] = { id, v: 0 }; pile.push(u); return u; };
 
 function newRun() {
-  S.gold = 12; S.run = 0; S.cards = {}; S.nextU = 1; S.draw = []; S.discard = []; S.bought = {}; S.trims = 0; S.skip = 0; S.ema = 0; S.turns = 0;
+  S.gold = 12; S.run = 0; S.cards = {}; S.nextU = 1; S.draw = []; S.discard = []; S.bought = {}; S.trims = 0; S.skip = 0; S.ema = 0; S.turns = 0; S.foe = null; S.runKills = 0;
   for (let i = 0; i < 5; i++) addCard('copper', S.draw);
   addCard('apprentice', S.draw);
   for (let i = 0; i < S.legacy.pack; i++) addCard('stall', S.draw);
@@ -401,6 +443,13 @@ function drawOne() {
   return S.draw.pop();
 }
 
+function spawnFoe(ref) {
+  const boss = (S.runKills + 1) % 5 === 0;
+  const list = boss ? BOSSES : FOES;
+  const max = Math.round(Math.max(10, ref) * (boss ? 18 : 6));
+  S.foe = { k: Math.floor(Math.random() * list.length), boss: boss, hp: max, max: max };
+}
+const foeDef = (f) => (f.boss ? BOSSES : FOES)[f.k];
 function playTurn() {
   const hand = [];
   const n = handSize();
@@ -423,7 +472,18 @@ function playTurn() {
   S.discard.push(...hand);
   S.skip = Math.min(1.5, x.cut);
   S.ema = S.ema ? S.ema * 0.8 + total * 0.2 : total;
-  return { hand: hand.slice(), ids: hand.map((u) => S.cards[u].id), outs, lv, base, mult, total, charter: x.mult };
+  if (!S.foe) spawnFoe(total);
+  const fo = S.foe; const hp0 = fo.hp; fo.hp -= total;
+  const fight = { k: fo.k, boss: fo.boss, max: fo.max, hp0: hp0, hp1: Math.max(0, fo.hp), dmg: outs.map((o) => o * mult), kill: null, next: null };
+  if (fo.hp <= 0) {
+    const bounty = Math.round(fo.max * 0.2);
+    S.gold += bounty; S.run += bounty; S.life += bounty; S.kills++; S.runKills++;
+    if (S.run > S.best) S.best = S.run;
+    fight.kill = { bounty: bounty };
+    spawnFoe(Math.max(total, S.ema));
+    fight.next = { k: S.foe.k, boss: S.foe.boss, max: S.foe.max };
+  }
+  return { fight: fight, hand: hand.slice(), ids: hand.map((u) => S.cards[u].id), outs, lv, base, mult, total, charter: x.mult };
 }
 function setNeed() { S.need = Math.max(0.8, turnTime() - S.skip); S.skip = 0; }
 
@@ -491,7 +551,109 @@ function renderHand() {
     el.appendChild(c);
   });
   $('resBig').textContent = '+' + fmt(t.total);
-  $('resWhy').textContent = fmt(t.base) + ' from ' + t.ids.length + ' cards' + (t.mult > 1.001 ? ' × ' + t.mult.toFixed(2) : '');
+  const fd = foeDef(t.fight);
+  $('resWhy').textContent = fmt(t.base) + ' from ' + t.ids.length + ' cards' + (t.mult > 1.001 ? ' × ' + t.mult.toFixed(2) : '') + ' · ' + (t.fight.kill ? fd.name + ' defeated, +' + fmt(t.fight.kill.bounty) + ' bounty' : fd.name + ' has ' + fmt(Math.ceil(t.fight.hp1)) + ' HP left');
+}
+
+const reduceMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+const anim = (el, kf, opt) => { if (el && el.animate) return el.animate(kf, opt); return null; };
+let fightTok = 0; let fightTimers = [];
+function later(fn, ms) { const tok = fightTok; fightTimers.push(setTimeout(() => { if (tok === fightTok) fn(); }, ms)); }
+function foeHTML(f, hpNow) {
+  const d = foeDef(f);
+  return '<div class="pt">' + portrait(d.p) + '</div><div class="nm">' + d.name + '<small>' + d.role + '</small></div><div class="hpbar"><i></i></div><div class="hptxt"></div>';
+}
+function setHp(foeEl, hp, max) {
+  const bar = foeEl.querySelector('.hpbar i'); const tx = foeEl.querySelector('.hptxt');
+  bar.style.width = (Math.max(0, hp) / max * 100).toFixed(1) + '%';
+  tx.textContent = fmt(Math.max(0, Math.ceil(hp))) + ' / ' + fmt(max) + ' HP';
+}
+function makeFoe(f, hp) {
+  const el = document.createElement('div'); el.className = 'foe' + (f.boss ? ' boss' : '');
+  el.innerHTML = foeHTML(f); setHp(el, hp, f.max); return el;
+}
+function popup(arena, x, y, text, cls) {
+  const e = document.createElement('div'); e.className = 'float' + (cls ? ' ' + cls : ''); e.textContent = text;
+  e.style.left = x + 'px'; e.style.top = y + 'px'; arena.appendChild(e);
+  anim(e, [{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,-30px)', opacity: 1, offset: 0.6 }, { transform: 'translate(-50%,-40px)', opacity: 0 }], { duration: 800, easing: 'ease-out', fill: 'forwards' });
+  setTimeout(() => e.remove(), 900);
+}
+function renderArena(t) {
+  fightTok++; fightTimers.forEach(clearTimeout); fightTimers = [];
+  const arena = $('arena'); arena.textContent = '';
+  const party = document.createElement('div'); party.className = 'party'; arena.appendChild(party);
+  const fighters = [];
+  if (t) {
+    t.ids.forEach((id, i) => {
+      const d = DEF[id]; const f = document.createElement('div');
+      f.className = 'fighter t-' + d.tag; f.innerHTML = '<div class="pt">' + portrait(CAST[d.who].p) + '</div>';
+      party.appendChild(f); fighters.push(f);
+    });
+  } else {
+    for (let i = 0; i < Math.min(handSize(), 6); i++) { const f = document.createElement('div'); f.className = 'fighter ghost'; f.innerHTML = '<div class="pt">' + SIL + '</div>'; party.appendChild(f); }
+  }
+  const fi = t ? t.fight : null;
+  let foeEl;
+  if (fi) foeEl = makeFoe(fi, fi.hp0);
+  else if (S.foe) foeEl = makeFoe(S.foe, S.foe.hp);
+  else { foeEl = document.createElement('div'); foeEl.className = 'foe'; foeEl.innerHTML = '<div class="pt">' + SIL + '</div><div class="nm">A foe approaches<small>Wait for the first turn</small></div>'; }
+  arena.appendChild(foeEl);
+  if (!fi) return;
+  const rm = reduceMotion();
+  if (rm) { setHp(foeEl, fi.hp1, fi.max); if (fi.kill) { arena.replaceChild(makeFoe(fi.next, fi.next.max), foeEl); } return; }
+  const n = fi.dmg.length; const step = Math.min(150, 1300 / Math.max(n, 1));
+  let hp = fi.hp0;
+  const ar = () => arena.getBoundingClientRect();
+  const portraitEl = () => foeEl.querySelector('.pt');
+  fi.dmg.forEach((dmg, i) => {
+    const fe = fighters[i]; const t0 = 90 + i * step;
+    if (dmg > 0) {
+      later(() => {
+        const a = fe.getBoundingClientRect(), b = portraitEl().getBoundingClientRect();
+        const dx = Math.max(0, b.left - a.right + 6); const dy = (b.top + b.height * 0.6) - (a.top + a.height / 2);
+        anim(fe, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + Math.max(-60, Math.min(60, dy)) + 'px) scale(1.15)', offset: 0.5 }, { transform: 'translate(0,0)' }], { duration: 340, easing: 'ease-out' });
+      }, t0);
+      later(() => {
+        hp -= dmg; setHp(foeEl, hp, fi.max);
+        const b = portraitEl().getBoundingClientRect(), r = ar();
+        const x = b.left - r.left - 8 + (Math.random() * 24 - 12), y = b.top - r.top + 6 + Math.random() * 30;
+        const sp = document.createElement('div'); sp.className = 'spark'; sp.style.left = (b.left - r.left + b.width * (0.3 + Math.random() * 0.4)) + 'px'; sp.style.top = (b.top - r.top + b.height * (0.3 + Math.random() * 0.4)) + 'px'; arena.appendChild(sp);
+        anim(sp, [{ transform: 'scale(.4)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 260, fill: 'forwards' }); setTimeout(() => sp.remove(), 300);
+        popup(arena, x, y, '-' + fmt(dmg));
+        anim(portraitEl(), [{ transform: 'translateX(0)', filter: 'brightness(1.7)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 170 });
+      }, t0 + 170);
+    } else {
+      later(() => { fe.classList.add('buff'); anim(fe, [{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }], { duration: 320 }); }, t0);
+    }
+  });
+  const end = 90 + n * step + 380;
+  if (fi.kill) {
+    later(() => {
+      const b = portraitEl().getBoundingClientRect(), r = ar();
+      anim(portraitEl(), [{ transform: 'none', opacity: 1 }, { transform: 'rotate(16deg) translateY(34px)', opacity: 0 }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
+      for (let c = 0; c < 12; c++) {
+        const co = document.createElement('div'); co.className = 'coin';
+        co.style.left = (b.left - r.left + b.width / 2) + 'px'; co.style.top = (b.top - r.top + b.height / 2) + 'px'; arena.appendChild(co);
+        anim(co, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + ((Math.random() - 0.5) * 150) + 'px,' + (-30 - Math.random() * 60) + 'px)', opacity: 1, offset: 0.55 }, { transform: 'translate(' + ((Math.random() - 0.5) * 190) + 'px,50px)', opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' });
+        setTimeout(() => co.remove(), 950);
+      }
+      popup(arena, b.left - r.left + b.width / 2 - 20, b.top - r.top + 24, '+' + fmt(fi.kill.bounty) + ' bounty', 'bounty');
+    }, end);
+    later(() => {
+      const nf = makeFoe(fi.next, fi.next.max);
+      arena.replaceChild(nf, foeEl); foeEl = nf;
+      anim(nf, [{ transform: 'translateX(50px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'ease-out' });
+    }, end + 650);
+  } else {
+    later(() => {
+      const pt = portraitEl(); const live = fighters[Math.floor(Math.random() * fighters.length)];
+      if (!live) return;
+      const a = live.getBoundingClientRect(), b = pt.getBoundingClientRect();
+      const dx = Math.min(0, a.right - b.left - 4);
+      anim(foeEl, [{ transform: 'translateX(0)' }, { transform: 'translateX(' + dx + 'px)', offset: 0.45 }, { transform: 'translateX(0)' }], { duration: 420, easing: 'ease-out' });
+      setTimeout(() => { live.classList.add('hurt'); anim(live, [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 240 }); setTimeout(() => live.classList.remove('hurt'), 260); }, 180);
+    }, end);
+  }
 }
 
 let marketBuilt = false;
@@ -601,6 +763,7 @@ function hud() {
   $('drawN').textContent = String(S.draw.length);
   $('discN').textContent = String(S.discard.length);
   $('bonus').textContent = '×' + metaMult().toFixed(1);
+  $('kills').textContent = String(S.kills);
   const pct = Math.max(0, Math.min(1, S.t / Math.max(0.1, S.need)));
   $('fill').style.width = (pct * 100).toFixed(1) + '%';
   $('fill').parentNode.setAttribute('aria-valuenow', String(Math.round(pct * 100)));
@@ -622,7 +785,8 @@ function advance(dt) {
     S.t -= S.need;
     const prev = S.ema;
     lastTurn = playTurn(); setNeed(); handDirty = true;
-    if (lastTurn.ids.indexOf('charter') >= 0 && Math.random() < 0.3) speak('vance', "The Guild's cut lifts the whole table.");
+    if (lastTurn.fight.kill) { const fd = foeDef(lastTurn.fight); speak('odette', fd.name + (lastTurn.fight.boss ? ' falls! The whole market cheers. +' : ' is down. +') + fmt(lastTurn.fight.kill.bounty) + ' gold bounty.', lastTurn.fight.boss); }
+    else if (lastTurn.ids.indexOf('charter') >= 0 && Math.random() < 0.3) speak('vance', "The Guild's cut lifts the whole table.");
     else if (S.turns > 6 && lastTurn.total > prev * 1.8) speak('odette', 'What a hand! +' + fmt(lastTurn.total) + ' gold.');
   }
   if (S.t > S.need) S.t = 0;
@@ -646,7 +810,7 @@ function frame(now) {
   let dt = (now - last) / 1000; last = now;
   if (dt > 2) { offline(dt); dt = 0; }
   advance(Math.min(dt, 0.5));
-  if (handDirty) { renderHand(); handDirty = false; }
+  if (handDirty) { renderHand(); renderArena(lastTurn); handDirty = false; }
   if (deckDirty) { renderDeck(); deckDirty = false; }
   if (perksDirty) { renderPerks(); perksDirty = false; }
   hud();
@@ -709,7 +873,7 @@ window.addEventListener('pagehide', save);
     if (away > 30) offline(away);
     S.t = 0; S.need = 0.4;
   }
-  speak('odette', away0 > 30 ? 'Welcome back to the market.' : 'Welcome to the market! Your deck plays itself every turn. Earn gold, then buy cards to grow the engine.', true);
+  speak('odette', away0 > 30 ? 'Welcome back to the market.' : 'Welcome to the market! Your deck plays itself every turn, and the gold it makes also hurts whoever turns up to rob us. Spend it on more cards.', true);
   refreshMarket();
   window.deckmonger = { get S() { return S; }, playTurn, buy, trim, advance, offline, retire, DEFS, costOf, renownGain, newRun, blank, setS: (s) => { S = s; } };
   last = performance.now();
