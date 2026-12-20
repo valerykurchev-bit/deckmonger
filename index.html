@@ -1233,7 +1233,7 @@ function renderHand() {
 }
 
 /* ---------- settings ---------- */
-let settings = { vol: 0.8, log: true, flash: true, compact: true, view: 'side' };
+let settings = { vol: 0.8, log: true, flash: true, compact: true, view: 'top' };
 try { const o = JSON.parse(localStorage.getItem('deckmonger-settings') || '{}'); if (typeof o.vol === 'number') settings.vol = Math.min(1, Math.max(0, o.vol)); if (typeof o.log === 'boolean') settings.log = o.log; if (typeof o.flash === 'boolean') settings.flash = o.flash; if (typeof o.compact === 'boolean') settings.compact = o.compact; if (o.view === 'top' || o.view === 'side') settings.view = o.view; } catch (e) { /* defaults */ }
 const saveSettings = () => { try { localStorage.setItem('deckmonger-settings', JSON.stringify(settings)); } catch (e) { /* ignore */ } };
 
