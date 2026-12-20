@@ -675,6 +675,11 @@ body::before { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 
 .tipbox .own { color: var(--text-dim); font-size: 11.5px; }
 @media (max-width: 560px) { .fb-path { margin-left: 0; align-items: flex-start; } .fb-art { width: 46px; height: 46px; } }
 @media (prefers-reduced-motion: reduce) { .path li.now span { animation: none; } .fb-hp i { transition: none; } }
+.eventbar { background: rgba(0, 0, 0, .2); border: 1px solid var(--ev); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; padding: 7px 14px; border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--ev) 22%, transparent), rgba(0, 0, 0, .15)); border: 1px solid color-mix(in srgb, var(--ev) 60%, transparent); font-size: 13px; }
+.eventbar[hidden] { display: none; }
+.eventbar .evi { color: var(--ev); font-size: 16px; }
+.eventbar b { color: var(--ev); font-family: var(--font-display); }
+.eventbar span:last-child { color: var(--text-dim); }
 [hidden]{display:none!important}
 </style>
 </head>
@@ -708,6 +713,7 @@ body::before { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 
 
   <section class="table" aria-label="Table">
     <p class="bootmsg" id="bootmsg">Starting the market... If this message stays, your browser may be too old. Try Chrome or Safari.</p>
+    <div class="eventbar" id="eventBar" role="status" hidden></div>
     <div class="stage"><div class="avatar" id="avatar"></div><div class="bubble" id="bubble" role="status"><b id="bwho"></b><span id="btext"></span></div><button class="btn viewbtn" id="viewBtn" type="button" title="Switch between the side view and the top-down view">Top-down view</button></div>
     <div class="arena" id="arena" aria-hidden="true"></div>
     <div class="square" id="square" aria-hidden="true">
@@ -1264,6 +1270,20 @@ const UPGRADES = [
   { id: 'amp', cur: 'med', who: 'hob', name: 'Amplifier', text: 'Boost cards make more gold.', max: 5, cost: (l) => l + 1, eff: (l) => '+' + l * 10 + '% Boost gold' }
 ];
 
+/* ---------- market events: each run gets one ---------- */
+const EVENTS = {
+  festival: { name: 'Harvest Festival', text: 'All gold +20% this run.', col: '#f3c964' },
+  goldrush: { name: 'Gold Rush', text: 'Coin cards make +30% gold this run.', col: '#e8b84f' },
+  lucky: { name: 'Lucky Stars', text: 'Luck cards make +40% gold this run.', col: '#6fa0ea' },
+  fair: { name: 'Fair Day', text: 'Market cards cost 20% less this run.', col: '#5fcf7a' },
+  frail: { name: 'Weak Season', text: 'Foes have 20% less health this run.', col: '#ec7556' }
+};
+function pickEvent() {
+  if (Math.random() < 0.2) return '';
+  const k = Object.keys(EVENTS); return k[Math.floor(Math.random() * k.length)];
+}
+const evOn = (id) => S.event === id;
+
 /* ---------- state ---------- */
 const KEY = 'deckmonger-v1';
 let S = null;
@@ -1273,24 +1293,24 @@ let deckDirty = true;
 let perksDirty = true;
 
 function blank() {
-  return { v: 1, cloud: { pid: '', name: '', saveId: '', lb: false, auto: true, lastSave: 0, lastScore: 0 }, gold: 0, run: 0, life: 0, best: 0, renown: 0, spent: 0, medals: 0, medalsEver: 0, interlude: false, lastRun: 0, lastGain: 0, retires: 0, tip: 0, tipW: 0, nextHand: 0, dex: { played: {}, seen: {}, beat: {} }, stats: { time: 0, biggest: 0, biggestTurn: 0, weak: 0, maxDeck: 6, hustles: 0 }, ach: {}, hist: [], kills: 0, runKills: 0, foe: null, turns: 0, turnsAll: 0,
+  return { v: 1, cloud: { pid: '', name: '', saveId: '', lb: false, auto: true, lastSave: 0, lastScore: 0 }, gold: 0, run: 0, life: 0, best: 0, renown: 0, spent: 0, medals: 0, medalsEver: 0, interlude: false, lastRun: 0, lastGain: 0, retires: 0, tip: 0, tipW: 0, nextHand: 0, dex: { played: {}, seen: {}, beat: {} }, stats: { time: 0, biggest: 0, biggestTurn: 0, weak: 0, maxDeck: 6, hustles: 0 }, ach: {}, hist: [], kills: 0, runKills: 0, runBosses: 0, event: '', lastRecap: null, foe: null, turns: 0, turnsAll: 0,
     cards: {}, nextU: 1, draw: [], discard: [], bought: {}, trims: 0, t: 0, need: 4, skip: 0, ema: 0,
     legacy: { hand: 0, speed: 0, discount: 0, pack: 0, seed: 0, trimcut: 0, bounty: 0, recruit: 0, weak: 0, pierce: 0, slayer: 0, coinp: 0, charm: 0, rush: 0, away: 0, dividend: 0, touch: 0, hustle: 0, freecut: 0, hoard: 0, thumb: 0, pages: 0, amp: 0 }, saved: Date.now() };
 }
 const turnTime = () => Math.max(0.9, 4 * Math.pow(0.92, S.legacy.speed));
 const handSize = () => 5 + S.legacy.hand;
-const metaMult = () => (1 + 0.1 * S.renown) * (1 + 0.05 * S.legacy.touch);
+const metaMult = () => (1 + 0.1 * S.renown) * (1 + 0.05 * S.legacy.touch) * (evOn('festival') ? 1.2 : 1);
 const deckSize = () => Object.keys(S.cards).length;
-const costOf = (d) => Math.ceil(d.cost * Math.pow(1.18, S.bought[d.id] || 0) * (1 - 0.05 * S.legacy.discount));
+const costOf = (d) => Math.ceil(d.cost * Math.pow(1.18, S.bought[d.id] || 0) * (1 - 0.05 * S.legacy.discount) * (evOn('fair') ? 0.8 : 1));
 const trimCost = () => S.trims < S.legacy.freecut ? 0 : Math.ceil(15 * Math.pow(1.45, S.trims) * (1 - 0.1 * S.legacy.trimcut));
-const tagMult = (tag) => 1 + 0.1 * (tag === 'Coin' ? S.legacy.coinp : tag === 'Luck' ? S.legacy.charm : tag === 'Grow' ? S.legacy.thumb : tag === 'Draw' ? S.legacy.pages : tag === 'Boost' ? S.legacy.amp : 0);
+const tagMult = (tag) => 1 + 0.1 * (tag === 'Coin' ? S.legacy.coinp : tag === 'Luck' ? S.legacy.charm : tag === 'Grow' ? S.legacy.thumb : tag === 'Draw' ? S.legacy.pages : tag === 'Boost' ? S.legacy.amp : 0) + (evOn('goldrush') && tag === 'Coin' ? 0.3 : 0) + (evOn('lucky') && tag === 'Luck' ? 0.4 : 0);
 const renownGain = () => Math.floor(Math.sqrt(S.run / 2500) * (1 + 0.1 * S.legacy.dividend));
 const renownFree = () => S.renown - S.spent;
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const addCard = (id, pile) => { const u = S.nextU++; S.cards[u] = { id, v: 0 }; pile.push(u); return u; };
 
 function newRun() {
-  S.gold = 12 + 75 * S.legacy.seed; S.run = 0; S.cards = {}; S.nextU = 1; S.draw = []; S.discard = []; S.bought = {}; S.trims = 0; S.skip = 0; S.ema = 0; S.turns = 0; S.foe = null; S.runKills = 0;
+  S.gold = 12 + 75 * S.legacy.seed; S.run = 0; S.cards = {}; S.nextU = 1; S.draw = []; S.discard = []; S.bought = {}; S.trims = 0; S.skip = 0; S.ema = 0; S.turns = 0; S.foe = null; S.runKills = 0; S.runBosses = 0; S.event = pickEvent();
   for (let i = 0; i < 5; i++) addCard('copper', S.draw);
   addCard('apprentice', S.draw);
   for (let i = 0; i < S.legacy.recruit; i++) addCard('apprentice', S.draw);
@@ -1324,7 +1344,7 @@ function drawOne() {
 function spawnFoe(ref) {
   const boss = (S.runKills + 1) % Math.max(3, 5 - S.legacy.rush) === 0;
   const list = boss ? BOSSES : FOES;
-  const max = Math.round(Math.max(10, ref) * (boss ? 18 : 6));
+  const max = Math.round(Math.max(10, ref) * (boss ? 18 : 6) * (evOn('frail') ? 0.8 : 1));
   let k = Math.floor(Math.random() * list.length);
   const prev = S.foe;
   if (prev && prev.boss === boss && prev.k === k) k = (k + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
@@ -1371,7 +1391,7 @@ function playTurn() {
   const fight = { k: fo.k, boss: fo.boss, max: fo.max, hp0: hp0, hp1: Math.max(0, fo.hp), dmg: dmg, fx: fx, block: block, heal: heal, kill: null, next: null };
   if (fo.hp <= 0) {
     const bounty = Math.round(fo.max * 0.2 * (1 + 0.15 * S.legacy.bounty) * (fo.boss ? 1 + 0.2 * S.legacy.hoard : 1));
-    S.gold += bounty; S.run += bounty; S.life += bounty; S.kills++; S.runKills++;
+    S.gold += bounty; S.run += bounty; S.life += bounty; S.kills++; S.runKills++; if (fo.boss) S.runBosses = (S.runBosses || 0) + 1;
     if (S.run > S.best) S.best = S.run;
     fight.kill = { bounty: bounty };
     if (fo.boss) { S.medals++; S.medalsEver++; fight.kill.medal = true; }
@@ -1423,7 +1443,7 @@ function trim(id) {
 function retire() {
   const g = renownGain(); if (g < 1) return;
   closeOverlay();
-  S.lastRun = S.run; S.lastGain = g; S.renown += g; S.retires++; S.interlude = true;
+  S.lastRecap = { k: S.runKills, b: S.runBosses || 0, t: S.turns, d: deckSize(), e: S.event }; S.lastRun = S.run; S.lastGain = g; S.renown += g; S.retires++; S.interlude = true;
   save(); play('kill', true); openShop(true);
 }
 
@@ -2046,7 +2066,7 @@ function renderShop() {
     (u.cur === 'ren' ? ren : med).appendChild(a);
   });
   $('shopNote').hidden = !shopFrom;
-  if (shopFrom) $('shopNote').innerHTML = '<b>Run complete.</b> You earned ' + fmtInt(S.lastRun) + ' gold and retired with <b class="r">+' + S.lastGain + ' Renown</b>.';
+  if (shopFrom) { const rc = S.lastRecap; $('shopNote').innerHTML = '<b>Run complete.</b> You earned ' + fmtInt(S.lastRun) + ' gold' + (rc ? ', beat ' + rc.k + (rc.k === 1 ? ' foe' : ' foes') + (rc.b ? ' (' + rc.b + (rc.b === 1 ? ' boss' : ' bosses') + ')' : '') + ' in ' + fmtInt(rc.t) + ' turns with a ' + rc.d + '-card deck' : '') + ' and retired with <b class="r">+' + S.lastGain + ' Renown</b>.'; }
   $('shopGo').textContent = shopFrom ? 'Start next run' : 'Back to the game';
   $('shopMedEmpty').hidden = S.medalsEver > 0 || S.medals > 0;
 }
@@ -2836,8 +2856,17 @@ function hud() {
   $('ren2').textContent = String(renownFree()); $('med2').textContent = String(S.medals);
   hudExtra();
 }
+let evKey = null;
+function drawEvent() {
+  if (evKey === S.event) return; evKey = S.event;
+  const b = $('eventBar'), e = EVENTS[S.event];
+  if (!e) { b.hidden = true; b.textContent = ''; return; }
+  b.hidden = false; b.style.setProperty('--ev', e.col);
+  b.innerHTML = '<span class="evi">&#10022;</span><b>' + e.name + '</b><span>' + e.text + '</span>';
+}
 let fbKey = '';
 function hudExtra() {
+  drawEvent();
   const f = S.foe; const d = f ? foeDef(f) : null;
   if (d) {
     const key = (f.boss ? 'b' : 'f') + f.k;
